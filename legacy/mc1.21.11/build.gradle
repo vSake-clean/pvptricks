@@ -1,0 +1,59 @@
+plugins {
+	id 'fabric-loom' version '1.19.2'
+	id 'java'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+// Testy w prawdziwym kliencie (świat testowy + wbudowany serwer): ./gradlew runClientGameTest
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "pvptricks-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+loom.runs.matching { it.name == "clientGameTest" }.configureEach {
+	vmArg "-Xmx2000M"
+	// -PtestWindow=960x540 daje większe zrzuty (np. do oceny nieba); domyślnie jak najmniej pracy dla llvmpipe
+	def window = (project.findProperty("testWindow") ?: "427x240").toString().split("x")
+	programArgs "--width", window[0], "--height", window[1]
+	// np. -PtestOnly=shield,kb uruchamia tylko wybrane scenariusze
+	if (project.hasProperty("testOnly")) vmArg "-Dpvptricks.test.only=${project.property("testOnly")}"
+}

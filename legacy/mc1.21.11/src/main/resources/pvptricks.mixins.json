@@ -1,0 +1,28 @@
+{
+	"required": true,
+	"package": "pl.vsake.pvptricks.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"CameraMixin",
+		"ClientPlayNetworkHandlerMixin",
+		"ClientPlayerInteractionManagerMixin",
+		"EntityRendererMixin",
+		"GameRendererMixin",
+		"HeldItemRendererMixin",
+		"InGameHudMixin",
+		"InGameOverlayRendererMixin",
+		"InteractionManagerAccessor",
+		"KeyboardInputMixin",
+		"LightmapTextureManagerMixin",
+		"LivingEntityMixin",
+		"MinecraftClientAccessor",
+		"MinecraftClientMixin",
+		"MouseMixin",
+		"SkyRenderingMixin",
+		"WorldRendererMixin",
+		"ParticleManagerMixin",
+		"ScreenMixin",
+		"TitleScreenMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,4 @@
+Kopia pvptricks 1.18.1 na Minecraft 1.21.11 (Fabulously Optimized), sprzed portu na 26.3.
+Źródła w nazwach Yarn. Buduje się osobno z tego katalogu:
+  cd legacy/mc1.21.11 && ./gradlew build --offline
+Główny katalog projektu jest od wersji 1.19.0 na Minecraft 26.3 (nazwy Mojanga).

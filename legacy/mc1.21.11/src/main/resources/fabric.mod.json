@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "pvptricks",
+	"version": "${version}",
+	"name": "Shake Client",
+	"description": "Techniki PvP pod bind (knockback displacement, attribute swap, lunge), Easy 360, HP nad graczami, z GUI.",
+	"authors": ["vsake"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["pl.vsake.pvptricks.PvpTricksMod"]
+	},
+	"mixins": ["pvptricks.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.17.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "pvptricks-test",
+	"version": "1.0.0",
+	"name": "PvP Tricks tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": ["pl.vsake.pvptricks.test.PvpTricksClientTest"]
+	},
+	"depends": { "pvptricks": "*" }
+}
