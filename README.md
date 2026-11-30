@@ -1,5 +1,7 @@
 # Shake Client
 
+**Polski** | [English](README.en.md)
+
 (id moda i plik configu dalej `pvptricks`, więc ustawienia i bindy zostają.)
 
 Mod kliencki pod Fabric 26.3 (wymaga Fabric API i Javy 25). Wersja na 1.21.11 leży w `legacy/mc1.21.11`. Ustawienia: `config/pvptricks.json` albo GUI w grze.
@@ -27,7 +29,7 @@ Do zmiany w Opcje → Sterowanie → kategoria „PvP Tricks”.
 | H | Timing krytyków (wł./wył.) |
 | U | Topór na tarczę (wł./wył.) |
 | ] | Stun slam (wł./wył.) |
-| . | Easy 360 (skok wokół ściany 1–3 bloki) |
+| . | Easy 360 (skok wokół ściany 1-3 bloki) |
 | Mysz 4 (boczny tył) | Wind charge pod nogi |
 | O | Perła w wind charge |
 | , | Elytra swap |
@@ -95,8 +97,8 @@ Samo pchnięcie też idzie w ustawioną stronę, więc nie trafia tego, na co pa
 ### Hit w ticku ognia/trucizny
 Gdy cel się pali albo ma truciznę lub withera, trzymanie przycisku ataku bije zgrane z tickami tych obrażeń:
 
-- **W ticku** – hit tuż po ticku obrażeń. Cel ma wtedy nietykalność, więc hit wchodzi bez bazowego odrzutu i zostaje tylko ten sterowany przez knockback displacement.
-- **Między tickami** – hit po wygaśnięciu nietykalności, z pełnym odrzutem.
+- **W ticku** - hit tuż po ticku obrażeń. Cel ma wtedy nietykalność, więc hit wchodzi bez bazowego odrzutu i zostaje tylko ten sterowany przez knockback displacement.
+- **Między tickami** - hit po wygaśnięciu nietykalności, z pełnym odrzutem.
 
 Tarczy to nie omija: zablokowany hit jest zablokowany.
 
@@ -120,9 +122,9 @@ Opcja **Zdejmij sprint na hit** (domyślnie włączona): serwer nie daje krytyka
 Po strzale z łuku z Flame mod liczy, gdzie spadnie strzała, i stawia tam tor oraz wagonik z TNT. Płonąca strzała detonuje wagonik. Tory i wagonik muszą być na hotbarze, a miejsce w zasięgu ręki (ok. 4,5 kratki), czyli strzelasz w ziemię blisko siebie.
 
 ### Easy 360
-Parkourowy skok wokół ściany z krótkiego rozbiegu (np. 2 kratki rozbiegu, ściana na drodze, lądowanie za nią). Stajesz na rozbiegu przodem do ściany i wciskasz `.`. Mod znajduje ścianę przed tobą (w odległości 1–3 kratek, na wysokości nóg albo głowy) i mierzy jej długość: 1, 2 albo 3 bloki. Lądowanie to blok tuż za ścianą, na tej samej wysokości albo do 2 kratek niżej. Tor liczy w tle z miejsca, w którym stoisz (symulacja ruchu gracza tick po ticku, `JumpSim` + `NeoPlanner`), więc gra się nie zacina; przy dłuższej ścianie liczenie trwa do 1,5 s i trzeba wtedy stać w miejscu. Potem mod sam obraca kamerę i trzyma W, sprint, strafe i skok. Po lądowaniu puszcza klawisze. Stronę okrążania ustawiasz w GUI (auto, lewa, prawa).
+Parkourowy skok wokół ściany z krótkiego rozbiegu (np. 2 kratki rozbiegu, ściana na drodze, lądowanie za nią). Stajesz na rozbiegu przodem do ściany i wciskasz `.`. Mod znajduje ścianę przed tobą (w odległości 1-3 kratek, na wysokości nóg albo głowy) i mierzy jej długość: 1, 2 albo 3 bloki. Lądowanie to blok tuż za ścianą, na tej samej wysokości albo do 2 kratek niżej. Tor liczy w tle z miejsca, w którym stoisz (symulacja ruchu gracza tick po ticku, `JumpSim` + `NeoPlanner`), więc gra się nie zacina; przy dłuższej ścianie liczenie trwa do 1,5 s i trzeba wtedy stać w miejscu. Potem mod sam obraca kamerę i trzyma W, sprint, strafe i skok. Po lądowaniu puszcza klawisze. Stronę okrążania ustawiasz w GUI (auto, lewa, prawa).
 
-Planer losuje tory i poprawia te, które prawie się udały. W testach offline (rozbieg 1–3 kratek) neo wokół 1 i 2 bloków wychodziło za każdym razem. Wokół 3 bloków na płasko nie znalazł toru w żadnej z milionów prób: fizyka gry na to nie pozwala. Z lądowaniem 2 kratki niżej wychodzi zawsze, a 1 kratkę niżej tylko czasem.
+Planer losuje tory i poprawia te, które prawie się udały. W testach offline (rozbieg 1-3 kratek) neo wokół 1 i 2 bloków wychodziło za każdym razem. Wokół 3 bloków na płasko nie znalazł toru w żadnej z milionów prób: fizyka gry na to nie pozwala. Z lądowaniem 2 kratki niżej wychodzi zawsze, a 1 kratkę niżej tylko czasem.
 
 Gdy mod nie znajdzie toru albo ruch w grze rozjedzie się z wyliczonym o ponad 0,1 kratki (lód, slime, efekty, lag), skok jest przerywany z komunikatem. Ponowne wciśnięcie też przerywa (także w trakcie liczenia).
 
@@ -132,10 +134,10 @@ Klawisz F7 albo GUI („Parkour”). Gdy zbiegasz z krawędzi bloku, mod wciska 
 ### Czy doskoczę
 Klawisz F8 albo GUI („Parkour”). Blok, na który patrzysz (do 12 kratek), dostaje kolorową ramkę na wierzchu (widoczną przez bloki), w świecie widać tor stóp, a pod celownikiem krótki napis. Mod symuluje trzy sposoby:
 
-- **zielony** – doskoczysz, skacząc od razu,
-- **żółty** – doskoczysz po rozbiegu z miejsca, w którym stoisz: biegnij prosto na blok i skacz w ostatnim ticku przed krawędzią (ze skokiem z krawędzi mod zrobi to sam),
-- **pomarańczowy** – tylko z pełnym rozpędem sprintu, czyli cofnij się po dłuższy rozbieg,
-- **czerwony** – zwykłym skokiem się nie da; napis pokazuje, ile kratek brakuje.
+- **zielony** - doskoczysz, skacząc od razu,
+- **żółty** - doskoczysz po rozbiegu z miejsca, w którym stoisz: biegnij prosto na blok i skacz w ostatnim ticku przed krawędzią (ze skokiem z krawędzi mod zrobi to sam),
+- **pomarańczowy** - tylko z pełnym rozpędem sprintu, czyli cofnij się po dłuższy rozbieg,
+- **czerwony** - zwykłym skokiem się nie da; napis pokazuje, ile kratek brakuje.
 
 Symulacja traktuje każdy blok z kolizją jak pełny sześcian i nie zna lodu, slime'a ani efektów. Zakłada bieg prosto na środek bloku, bez 45 strafe.
 
@@ -160,15 +162,15 @@ Szanse z symulacji (fizyka 1.21.2+, płaski teren, ty i łóżko na tej samej wy
 |---|---|---|
 | 4 kratki | 100% | 100% |
 | 12 kratek | 96% | 100% |
-| 18 kratek | 63–69% | 99–100% |
-| 30 kratek | 66–78% | 98–100% |
+| 18 kratek | 63-69% | 99-100% |
+| 30 kratek | 66-78% | 98-100% |
 | 45 kratek | 69% | 92% |
 
 Na samo łóżko z daleka nie da się więcej: płaski tor ma w ostatnim ticku okno ok. 0,3 kratki w pionie, a wysoki łuk leci ponad 4 s i rozrzut znosi go średnio o 0,6 kratki. Pomaga podejście bliżej albo rzut z góry (z 8 kratek wyżej, 18 kratek od łóżka: 98%).
 
 Tuż przed rzutem mod wysyła serwerowi sam obrót. Serwer 1.8 bierze z niego kierunek rzutu, a nowy po takim pakiecie nie dolicza perle twojego ruchu, więc rzut w biegu leci tak samo jak z miejsca.
 
-**Fizyka serwera** (GUI): serwery liczą lot perły na trzy sposoby: od 1.21.2 najpierw opadanie, potem ruch; 1.9–1.21.1 najpierw ruch; 1.8 (przez ViaVersion) jak 1.9, ale perła startuje 0,16 kratki w prawo, w kucaniu z wyższych oczu, i zatrzymuje się też na trawie czy pochodniach. Na dalekich rzutach różnica to 1–2 kratki. W trybie auto mod rozpoznaje fizykę z każdej twojej perły, także rzuconej ręcznie: porównuje miejsce, w które cię przeniosła, z lotem policzonym na oba sposoby i pamięta wynik dla serwera. Przed pierwszą perłą na nowym serwerze liczy jak 1.21.2+ (albo jak 1.8, gdy świat ma starą wysokość 0–255). Na serwerach 1.9–1.20 perła rzucona w skoku dostaje jeszcze prędkość, którą serwer sam ci policzył, więc tam najlepiej rzucać, stojąc na ziemi.
+**Fizyka serwera** (GUI): serwery liczą lot perły na trzy sposoby: od 1.21.2 najpierw opadanie, potem ruch; 1.9-1.21.1 najpierw ruch; 1.8 (przez ViaVersion) jak 1.9, ale perła startuje 0,16 kratki w prawo, w kucaniu z wyższych oczu, i zatrzymuje się też na trawie czy pochodniach. Na dalekich rzutach różnica to 1-2 kratki. W trybie auto mod rozpoznaje fizykę z każdej twojej perły, także rzuconej ręcznie: porównuje miejsce, w które cię przeniosła, z lotem policzonym na oba sposoby i pamięta wynik dla serwera. Przed pierwszą perłą na nowym serwerze liczy jak 1.21.2+ (albo jak 1.8, gdy świat ma starą wysokość 0-255). Na serwerach 1.9-1.20 perła rzucona w skoku dostaje jeszcze prędkość, którą serwer sam ci policzył, więc tam najlepiej rzucać, stojąc na ziemi.
 
 ### Wind charge pod nogi
 Mysz 4 rzuca wind charge z hotbara prosto w dół i, gdy stoisz na ziemi, od razu skacze. Wszystko w jednym ticku, wracasz na swój slot.
@@ -180,7 +182,7 @@ Klawisz O rzuca perłę, a po ustawionej liczbie ticków wind charge w tę samą
 Klawisz `,` zamienia elytrę z napierśnikiem albo odwrotnie. Przedmiot z hotbara zakłada prawym przyciskiem (jak ręcznie), a z reszty ekwipunku kliknięciami w slot.
 
 ### MLG wiadrem
-Włączane klawiszem `\` albo w GUI („Automaty”). Gdy spadasz z wysokości, z której upadek by bolał (po hicie mace, z elytry, z klifu), mod tuż przed ziemią (1–2 ticki przed lądowaniem) wylewa wodę z wiadra z hotbara pod nogi, celując w górę bloku, na który spadniesz. Woda kasuje obrażenia od upadku. 2 ticki po lądowaniu mod nabiera ją z powrotem pustym wiadrem. Z podglądem kamera patrzy w dół jak przy ręcznym MLG.
+Włączane klawiszem `\` albo w GUI („Automaty”). Gdy spadasz z wysokości, z której upadek by bolał (po hicie mace, z elytry, z klifu), mod tuż przed ziemią (1-2 ticki przed lądowaniem) wylewa wodę z wiadra z hotbara pod nogi, celując w górę bloku, na który spadniesz. Woda kasuje obrażenia od upadku. 2 ticki po lądowaniu mod nabiera ją z powrotem pustym wiadrem. Z podglądem kamera patrzy w dół jak przy ręcznym MLG.
 
 Nie działa w Netherze (woda paruje), gdy już jesteś w wodzie, przy lądowaniu na slime, sianie albo sypkim śniegu i ze slow falling. Przy bardzo szybkim spadku (dziesiątki kratek) w ostatnim ticku ziemia bywa jeszcze poza zasięgiem ręki (4,5 kratki od oczu) i woda nie zdąży; to samo ograniczenie ma ręczny MLG.
 
@@ -197,8 +199,8 @@ Koszt: bazowe obrażenia mace są wtedy małe (atak nie jest naładowany), liczy
 ### Auto mace
 Strona „Mace”, przełącznik pod klawiszem 0. Gdy spadasz z wysokości, przy której mace dostaje bonus (ponad 1,5 kratki upadku), mod sam uderza mace z hotbara w najbliższy cel w zasięgu ręki (gracze mają pierwszeństwo, gracze w kreatywnym i drużyna są pomijani). Hit idzie w ostatnim ticku, w którym cel jest jeszcze w zasięgu, czyli z najdłuższym upadkiem. Raz na jeden spadek. Po hicie w ręce wraca to, co trzymałeś.
 
-- **Potem wind charge** (domyślnie wł.) – tick po hicie wind charge z hotbara pod nogi, żeby wybić się w górę na kolejny slam.
-- **Tylko gracze** – nie bije mobów.
+- **Potem wind charge** (domyślnie wł.) - tick po hicie wind charge z hotbara pod nogi, żeby wybić się w górę na kolejny slam.
+- **Tylko gracze** - nie bije mobów.
 
 W locie na elytrze auto mace nie działa (serwer w locie obcina upadek, bonusu i tak by nie było). Do ataku z lotu jest back stab.
 
@@ -214,9 +216,9 @@ Prawy Alt uzbraja technikę. Lecisz na elytrze na cel, a mod w odpowiedniej chwi
 ### Wsparcie celowania
 Strona „Cel / HUD” w GUI, przełącznik pod prawym Ctrl. Kamera obraca się co klatkę tą samą drogą co ruch myszy, więc wygląda to jak ręczne celowanie.
 
-- **Pomoc** – gdy celownik zjedzie z hitboxu przeciwnika, jest do niego przyciągany. Na hitboxie nic się nie dzieje i celujesz sam. Domyślnie tylko przy trzymanym (albo przed chwilą klikniętym) ataku.
-- **Celuje za mnie** – celownik sam trzyma się klatki piersiowej celu.
-- **Siła** (1–100%): w pomocy, jak mocno przyciąga; w trybie „celuje za mnie”, jak płynnie dochodzi do celu (100 = natychmiast).
+- **Pomoc** - gdy celownik zjedzie z hitboxu przeciwnika, jest do niego przyciągany. Na hitboxie nic się nie dzieje i celujesz sam. Domyślnie tylko przy trzymanym (albo przed chwilą klikniętym) ataku.
+- **Celuje za mnie** - celownik sam trzyma się klatki piersiowej celu.
+- **Siła** (1-100%): w pomocy, jak mocno przyciąga; w trybie „celuje za mnie”, jak płynnie dochodzi do celu (100 = natychmiast).
 - **Zasięg**, **pole widzenia**, **tylko gracze**. Mod nie celuje przez ściany, w graczy w trybie kreatywnym ani w drużynę.
 
 Na serwerach z anticheatem płynny tryb pomocy z małą siłą jest najmniej widoczny. „Celuje za mnie” na 100% obraca kamerę skokowo i łatwo go wykryć.
@@ -224,14 +226,14 @@ Na serwerach z anticheatem płynny tryb pomocy z małą siłą jest najmniej wid
 ### HUD: lista włączonych i panel bindów
 Na stronie „Cel / HUD” są dwa panele:
 
-- **Lista włączonych** (domyślnie włączona, prawy dolny róg) – co jest teraz włączone albo uzbrojone.
-- **Panel bindów** (domyślnie wyłączony, lewa strona) – `[klawisz] funkcja` dla każdego bindu PvP Tricks. Funkcja włączona albo w trakcie działania świeci na zielono. Funkcje bez przypisanego klawisza są pomijane, a zmiana bindu w Opcjach od razu pokazuje się w panelu.
+- **Lista włączonych** (domyślnie włączona, prawy dolny róg) - co jest teraz włączone albo uzbrojone.
+- **Panel bindów** (domyślnie wyłączony, lewa strona) - `[klawisz] funkcja` dla każdego bindu PvP Tricks. Funkcja włączona albo w trakcie działania świeci na zielono. Funkcje bez przypisanego klawisza są pomijane, a zmiana bindu w Opcjach od razu pokazuje się w panelu.
 
 Przycisk **Przesuń HUD...** otwiera ekran edycji paneli:
 
-- **lewy przycisk** – przeciągasz panel,
-- **kółko myszy** nad panelem – większy/mniejszy (50–200%),
-- **prawy przycisk** na bindzie – chowasz go z panelu (na ekranie edycji zostaje przekreślony, ponowne kliknięcie go przywraca); „Pokaż schowane bindy” przywraca wszystkie,
+- **lewy przycisk** - przeciągasz panel,
+- **kółko myszy** nad panelem - większy/mniejszy (50-200%),
+- **prawy przycisk** na bindzie - chowasz go z panelu (na ekranie edycji zostaje przekreślony, ponowne kliknięcie go przywraca); „Pokaż schowane bindy” przywraca wszystkie,
 - przyciski włączają i wyłączają panele, a „Domyślne miejsca i wielkość” przywraca ustawienie startowe.
 
  Panel trzyma się najbliższej krawędzi: przy prawej krawędzi tekst jest wyrównany do prawej, przy dolnej panel rośnie w górę. Dzięki temu zostaje na miejscu po zmianie rozmiaru okna. Pozycje zapisują się w configu.
@@ -250,18 +252,18 @@ Do nazwy nad głową innych graczy mod dopisuje ich HP (20 = pełne życie), a a
 ### ESP graczy
 Strona „Gracze”. Innych graczy widać przez ściany; każdy element ma własny przełącznik:
 
-- **Ramka hitboxu** – prostopadłościan wokół gracza.
-- **Obrys sylwetki** – ten sam efekt, którym gra rysuje świecenie; widać kształt modelu, nie tylko pudełko. Mod liczy listę świecących raz na tick, bo obrys sprawdza też mod EntityCulling z innego wątku, a przy okazji nie chowa graczy za ścianą.
-- **Linia od celownika** – od twoich oczu do środka gracza.
-- **Podpis** – nick, HP i odległość pod nogami; dalej niż 12 kratek rośnie z odległością, żeby dało się go przeczytać.
+- **Ramka hitboxu** - prostopadłościan wokół gracza.
+- **Obrys sylwetki** - ten sam efekt, którym gra rysuje świecenie; widać kształt modelu, nie tylko pudełko. Mod liczy listę świecących raz na tick, bo obrys sprawdza też mod EntityCulling z innego wątku, a przy okazji nie chowa graczy za ścianą.
+- **Linia od celownika** - od twoich oczu do środka gracza.
+- **Podpis** - nick, HP i odległość pod nogami; dalej niż 12 kratek rośnie z odległością, żeby dało się go przeczytać.
 
-Wszystko rysowane ponad światem, więc widać przez bloki. **Zasięg** 8–256 kratek. Kolor: „Drużyna” bierze kolor scoreboardu (bez drużyny czerwony), „Zdrowie” idzie z zielonego przez żółty na czerwony. Przyjaciele są zawsze błękitni, niezależnie od trybu. Gracze w trybie kreatywnym i widzowie nie są pokazywani.
+Wszystko rysowane ponad światem, więc widać przez bloki. **Zasięg** 8-256 kratek. Kolor: „Drużyna” bierze kolor scoreboardu (bez drużyny czerwony), „Zdrowie” idzie z zielonego przez żółty na czerwony. Przyjaciele są zawsze błękitni, niezależnie od trybu. Gracze w trybie kreatywnym i widzowie nie są pokazywani.
 
 ### Przyjaciele
 Lista osób, których mod nie atakuje. Strona „Gracze” → **Lista przyjaciół (N)...**: dodawanie po nicku w polu na górze albo kliknięciem gracza z listy serwera. W grze szybciej: **Num 5**, patrząc na gracza (ponowne wciśnięcie usuwa). Dodani zostają w configu, także gdy ich nie ma na serwerze.
 
 - Przyjaciel ma **błękitną gwiazdkę** przed nickiem nad głową.
-- **Hity nie wychodzą** – ręka macha, ale serwer nie dostaje pakietu ataku. Pchnięcie włócznią nie wychodzi, gdy przyjaciel stoi na jego linii.
+- **Hity nie wychodzą** - ręka macha, ale serwer nie dostaje pakietu ataku. Pchnięcie włócznią nie wychodzi, gdy przyjaciel stoi na jego linii.
 - **Wsparcie celowania**, **auto mace** i hity z powietrza pomijają przyjaciół.
 - W **ESP** są błękitni.
 
@@ -270,11 +272,11 @@ Nie chroni przed obrażeniami obszarowymi (zamach mieczem, wybuchy) ani przed st
 ### Podgląd
 Techniki dzieją się w jednym ticku, więc normalnie nic z nich nie widać. Podgląd sprawia, że u ciebie wygląda to tak, jakbyś robił je sam. Na stronie „Podgląd” każdy tryb ma własny przełącznik:
 
-- **Knockback displacement, lunge displacement** – kamera przelatuje na kąt, który dostał serwer, i wraca jak po flicku. To tylko obraz: celownik i kierunek ruchu zostają tam, gdzie były.
-- **Double tap, spear macing, back stab** – ręka i hotbar pokazują miecz, włócznię albo mace, a kamera obraca się w stronę pchnięcia i celu.
-- **MLG, ucieczka na elytrze** – kamera przelatuje w dół (na wodę / przy wind chargu), a ręka i hotbar pokazują wiadro, wind charge, elytrę i fajerwerk.
-- **Attribute swap, lunge swap, topór na tarczę, stun slam, wagonik TNT, wind charge, perła, elytra** – przez 6 ticków ręka i ramka na hotbarze pokazują przedmiot, na który mod przeskoczył, z normalną animacją zmiany przedmiotu.
-- **Hit w ticku, timing pod tarczę, timing krytyków** – pod celownikiem napis, na co mod czeka.
+- **Knockback displacement, lunge displacement** - kamera przelatuje na kąt, który dostał serwer, i wraca jak po flicku. To tylko obraz: celownik i kierunek ruchu zostają tam, gdzie były.
+- **Double tap, spear macing, back stab** - ręka i hotbar pokazują miecz, włócznię albo mace, a kamera obraca się w stronę pchnięcia i celu.
+- **MLG, ucieczka na elytrze** - kamera przelatuje w dół (na wodę / przy wind chargu), a ręka i hotbar pokazują wiadro, wind charge, elytrę i fajerwerk.
+- **Attribute swap, lunge swap, topór na tarczę, stun slam, wagonik TNT, wind charge, perła, elytra** - przez 6 ticków ręka i ramka na hotbarze pokazują przedmiot, na który mod przeskoczył, z normalną animacją zmiany przedmiotu.
+- **Hit w ticku, timing pod tarczę, timing krytyków** - pod celownikiem napis, na co mod czeka.
 
 ### Shake Client 1.17.0: nowe moduły
 - **Auto totem** (Auto): gdy w drugiej ręce nie ma totemu, przekłada go z ekwipunku (opcjonalnie dopiero przy niskim HP).
@@ -285,12 +287,12 @@ Techniki dzieją się w jednym ticku, więc normalnie nic z nich nie widać. Pod
 - **Panel HUD**: keystrokes z CPS, efekty mikstur, ekwipunek, koordynaty (z przeliczeniem na Nether) i licznik combo. Każdy panel przesuwa się w "Przesuń HUD" (scroll zmienia rozmiar, prawy klik włącza/wyłącza).
 
 ### Shake Client 1.20.0: zoom, triggerbot, perły na gracza
-- **Zoom** („Render”, klawisz C): przybliża widok o ustawioną krotność (2–30×). Tryb klawisza: przytrzymanie albo przełącznik. Animacja przybliżania (do wyłączenia, czas 0–1000 ms). Kółko myszy w trakcie zooma przybliża i oddala (od 1×, bez górnego limitu) zamiast zmieniać slot, a pod celownikiem widać na chwilę aktualne przybliżenie; opcjonalnie zostaje ono na następny zoom. Czułość myszy maleje razem z przybliżeniem. Przy trzymanym F3 zoom nie reaguje (F3+C to kombinacja gry).
-- **Triggerbot** („Celowanie”, bez domyślnego klawisza): gdy celownik jest na przeciwniku, a cios jest naładowany (próg 50–100%), mod sam klika atak, opcjonalnie z losowym opóźnieniem 0–6 ticków. Klik idzie tą samą drogą co kliknięcie myszą, więc działają na nim knockback displacement, swapy, timing krytyków i tarczy oraz ochrona przyjaciół. Pomija drużynę, graczy w kreatywnym i stojaki na zbroję; opcje „Tylko gracze” i „Tylko z bronią”.
-- **Perła w gracza** („Ruch”, klawisz K): wyjmuje perłę z hotbara i rzuca ją tak, żebyś wylądował przy graczu pod celownikiem (albo najbliższym celownikowi, do 25° i 80 kratek). Tryb *wyprzedź* liczy, gdzie gracz będzie, kiedy perła spadnie (jego prędkość z ostatnich ticków razy czas lotu, kilka przybliżeń) i dokłada ustawione wyprzedzenie (0–6 kratek); *auto* wyprzedza tylko, gdy gracz się od ciebie oddala. Mod porównuje punkt teleportu (pozycja perły na początku ticka uderzenia), a przed rzutem wysyła sam obrót jak perła na łóżko, więc rzut w biegu leci jak z miejsca.
+- **Zoom** („Render”, klawisz C): przybliża widok o ustawioną krotność (2-30×). Tryb klawisza: przytrzymanie albo przełącznik. Animacja przybliżania (do wyłączenia, czas 0-1000 ms). Kółko myszy w trakcie zooma przybliża i oddala (od 1×, bez górnego limitu) zamiast zmieniać slot, a pod celownikiem widać na chwilę aktualne przybliżenie; opcjonalnie zostaje ono na następny zoom. Czułość myszy maleje razem z przybliżeniem. Przy trzymanym F3 zoom nie reaguje (F3+C to kombinacja gry).
+- **Triggerbot** („Celowanie”, bez domyślnego klawisza): gdy celownik jest na przeciwniku, a cios jest naładowany (próg 50-100%), mod sam klika atak, opcjonalnie z losowym opóźnieniem 0-6 ticków. Klik idzie tą samą drogą co kliknięcie myszą, więc działają na nim knockback displacement, swapy, timing krytyków i tarczy oraz ochrona przyjaciół. Pomija drużynę, graczy w kreatywnym i stojaki na zbroję; opcje „Tylko gracze” i „Tylko z bronią”.
+- **Perła w gracza** („Ruch”, klawisz K): wyjmuje perłę z hotbara i rzuca ją tak, żebyś wylądował przy graczu pod celownikiem (albo najbliższym celownikowi, do 25° i 80 kratek). Tryb *wyprzedź* liczy, gdzie gracz będzie, kiedy perła spadnie (jego prędkość z ostatnich ticków razy czas lotu, kilka przybliżeń) i dokłada ustawione wyprzedzenie (0-6 kratek); *auto* wyprzedza tylko, gdy gracz się od ciebie oddala. Mod porównuje punkt teleportu (pozycja perły na początku ticka uderzenia), a przed rzutem wysyła sam obrót jak perła na łóżko, więc rzut w biegu leci jak z miejsca.
 - **Pościg perłą** („Ruch”, bez domyślnego klawisza): gdy przeciwnik rzuci perłę, mod z pakietu jej pojawienia się zna jej start i prędkość (z rozrzutem), liczy, dokąd go przeniesie, i od razu rzuca twoją perłę jak najbliżej tego miejsca. Ustawienia: zasięg, dokładność (rzuca tylko, gdy wylądujesz najwyżej tyle kratek od niego) i opóźnienie. Przyjaciół i drużynę pomija. Serwery 1.8 nie podają właściciela perły, więc tam nie działa.
 
-Lot perły w obu modułach liczony jest fizyką 1.21.2+ (najpierw opadanie, potem ruch), bez rozrzutu serwera; na serwerach 1.8–1.21.1 daleki rzut może trafić 1–2 kratki obok.
+Lot perły w obu modułach liczony jest fizyką 1.21.2+ (najpierw opadanie, potem ruch), bez rozrzutu serwera; na serwerach 1.8-1.21.1 daleki rzut może trafić 1-2 kratki obok.
 
 ## Budowanie i testy
 
