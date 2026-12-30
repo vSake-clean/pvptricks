@@ -11,6 +11,34 @@ base {
 	archivesName = project.archives_base_name
 }
 
+// Wersja minimalistyczna: ./gradlew build -Pminimal -> build/minimal/libs/pvptricks-minimal-*.jar
+// Plik z src/minimal zastępuje plik o tej samej ścieżce z src/main; kosmiczne niebo w ogóle do niej nie wchodzi.
+def minimal = project.hasProperty('minimal')
+
+if (minimal) {
+	layout.buildDirectory = file('build/minimal')
+	base.archivesName = "${project.archives_base_name}-minimal"
+
+	def cosmic = [
+			'pl/vsake/pvptricks/CosmicSky.java',
+			'pl/vsake/pvptricks/CosmicBake.java',
+			'pl/vsake/pvptricks/mixin/SkyRenderingMixin.java',
+			'pl/vsake/pvptricks/mixin/ScreenMixin.java',
+			'pl/vsake/pvptricks/mixin/TitleScreenMixin.java',
+			'assets/pvptricks/shaders/core/cosmic_sky.fsh',
+			'assets/pvptricks/shaders/core/cosmic_sky.vsh'
+	] as Set
+	['java', 'resources'].each { kind ->
+		def mainDir = file("src/main/$kind").toPath()
+		def dir = file("src/minimal/$kind")
+		def replaced = fileTree(dir).files.collect { dir.toPath().relativize(it.toPath()).toString() } as Set
+		sourceSets.main[kind].srcDir dir
+		sourceSets.main[kind].exclude { e ->
+			!e.directory && e.file.toPath().startsWith(mainDir) && (e.path in replaced || e.path in cosmic)
+		}
+	}
+}
+
 repositories {
 	mavenCentral()
 }
@@ -25,6 +53,17 @@ processResources {
 	inputs.property "version", project.version
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version
+	}
+	inputs.property "minimal", minimal
+	if (minimal) {
+		filteringCharset = 'UTF-8'
+		filesMatching("fabric.mod.json") {
+			filter { it.replace('"name": "Shake Client"', '"name": "Shake Client Minimal"') }
+		}
+		// Opis rozmycia bez wzmianki o kosmicznym tle, którego tu nie ma.
+		filesMatching("assets/pvptricks/lang/*.json") {
+			filter { it.replace(', gdy kosmiczne tło jest wyłączone', '').replace(' when the cosmic background is off', '') }
+		}
 	}
 }
 

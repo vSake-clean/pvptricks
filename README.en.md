@@ -298,7 +298,10 @@ Pearl flight in both modules is computed with 1.21.2+ physics (drag first, then 
 
 ```
 ./gradlew build                                  # build/libs/pvptricks-1.20.1.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.20.1.jar
 ```
+
+**The minimal version** (`-Pminimal`) is the same mod without the cosmic sky, the cosmic ClickGUI background and the cosmic main menu (their settings are gone too). ESP skips whatever is off screen, and the pearl path, the jump check, the watermark and the HUD panels are computed less often than every frame. All other features and the config are shared. Keep only one of the two files in `mods`. In this variant files from `src/minimal` replace the files at the same path in `src/main`, so a change to such a file has to be made in both places.
 
 Since 1.19.0 the main code targets Minecraft 26.3 (unobfuscated game, Mojang names, Loom `net.fabricmc.fabric-loom` without remapping). The real-client test (`src/gametest`) stayed on version 1.21.11: `cd legacy/mc1.21.11 && ./gradlew build` builds that version, and the test description below applies to it.
 

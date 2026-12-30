@@ -345,7 +345,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		HudElement.renderAll(context, client);
 		// Na ekranie przesuwania HUD panele rysuje sam ekran.
 		if (client.gui.screen() instanceof HudEditScreen) return;
-		HudPanels.render(context, client, statusLines());
+		HudPanels.render(context, client, PvpTricksMod::statusLines);
 	}
 
 	/** Linie panelu "co mam włączone". */

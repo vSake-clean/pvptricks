@@ -3,6 +3,7 @@ package pl.vsake.pvptricks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -190,9 +191,10 @@ public final class HudPanels {
 	}
 
 	/** Z HUD gry. */
-	public static void render(GuiGraphicsExtractor context, Minecraft client, List<Line> status) {
+	public static void render(GuiGraphicsExtractor context, Minecraft client, Supplier<List<Line>> statusLines) {
 		Config cfg = PvpTricksMod.config;
 		int w = context.guiWidth(), h = context.guiHeight();
+		List<Line> status = cfg.hudShowStatus ? statusLines.get() : List.of();
 		if (cfg.hudShowStatus && !status.isEmpty()) {
 			draw(context, client.font, Panel.STATUS, status, rect(Panel.STATUS, status, client.font, w, h));
 		}

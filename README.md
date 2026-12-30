@@ -298,7 +298,10 @@ Lot perły w obu modułach liczony jest fizyką 1.21.2+ (najpierw opadanie, pote
 
 ```
 ./gradlew build                                  # build/libs/pvptricks-1.20.1.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.20.1.jar
 ```
+
+**Wersja minimalistyczna** (`-Pminimal`) to ten sam mod bez kosmicznego nieba, kosmicznego tła ClickGUI i kosmicznego menu głównego (nie ma ich też w ustawieniach). ESP nie rysuje tego, co poza ekranem, a tor perły, „Czy doskoczę”, watermark i panele HUD liczą się rzadziej niż co klatkę. Wszystkie pozostałe funkcje i config są wspólne. W `mods` trzymaj tylko jeden z tych dwóch plików. Pliki z `src/minimal` zastępują w tym wariancie pliki o tej samej ścieżce z `src/main`, więc zmianę w takim pliku trzeba zrobić w obu miejscach.
 
 Od 1.19.0 główny kod jest pod Minecraft 26.3 (gra bez zaciemniania, nazwy Mojanga, Loom `net.fabricmc.fabric-loom` bez remapowania). Test w prawdziwym kliencie (`src/gametest`) został przy wersji 1.21.11: `cd legacy/mc1.21.11 && ./gradlew build` buduje tamtą wersję, a opis testów poniżej dotyczy jej.
 

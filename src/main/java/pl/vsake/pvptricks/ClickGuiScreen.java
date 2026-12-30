@@ -621,6 +621,10 @@ public class ClickGuiScreen extends Screen {
 				bool("pvptricks.gui.watermark.ping", "pvptricks.tip.gui.watermark", () -> c.watermarkPing, v -> c.watermarkPing = v),
 				bool("pvptricks.gui.watermark.server", "pvptricks.tip.gui.watermark", () -> c.watermarkServer, v -> c.watermarkServer = v),
 				action("pvptricks.hudedit.open", "pvptricks.tip.hud.move", s -> s.open(new HudEditScreen(s))));
+		if (!Flavor.COSMIC) {
+			for (Panel p : panels) p.modules.removeIf(m -> m.nameKey.equals("pvptricks.name.cosmicsky"));
+			gui.settings.removeIf(s -> s.labelKey.equals("pvptricks.gui.cosmic") || s.labelKey.equals("pvptricks.gui.menucosmic"));
+		}
 		panels.add(new Panel("client", Component.translatable("pvptricks.cat.client"), "✦", new ArrayList<>(List.of(gui, watermark, hud))));
 	}
 
@@ -779,7 +783,7 @@ public class ClickGuiScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		if (cfg.guiCosmicBackground && CosmicSky.drawBackdrop(context, width, height, false)) return;
+		if (Flavor.guiBackdrop(context, width, height)) return;
 		if (cfg.guiBlur) {
 			super.extractBackground(context, mouseX, mouseY, delta);
 		} else {
