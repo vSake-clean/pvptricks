@@ -294,11 +294,50 @@ Techniques happen in one tick, so normally you see nothing of them. Preview make
 
 Pearl flight in both modules is computed with 1.21.2+ physics (drag first, then movement), without server spread; on 1.8-1.21.1 servers a long throw may land 1-2 blocks off.
 
+### Shake Client 1.21.0: crystals, anchors, cobwebs, defense and commands
+All new modules start turned off and without a key.
+
+- **Auto crystal** ("Auto"): three separate switches. *Detonate crystals* (the only one on by default) hits a crystal right after you place it. *Place crystals* puts them on obsidian or bedrock where they hurt the nearest enemy most. *Place obsidian* adds obsidian when there is no good one next to the target. "Only my crystals" skips other people's. Damage is computed like on the server (exposure, difficulty, armor, protection), and the mod won't detonate if the blast would kill you. A totem doesn't count.
+- **One-key anchor**: one key places an anchor, charges it with glowstone and detonates it, with the same self-kill protection. Does nothing in a dimension where anchors don't explode (the Nether).
+- **Cobweb trap**: the key places a cobweb where the target is about to be (their movement + ping). Separate "Auto after a hit" switch.
+- **Anti-web**: pours water from a bucket when you are in a cobweb, then picks it back up. Doesn't work in the Nether.
+- **Auto shield**: raises the shield against mace drops and arrows. Uses the off hand, or the hotbar when a totem is there. A shield only covers your front, so without "Turn the camera to the threat" it goes up only when you already face it.
+- **Auto refill**: tops up pearls, wind charges and golden apples on the hotbar from your inventory without opening it.
+- **Auto gapple**: eats a regular apple below the HP threshold, an enchanted one at very low HP. Waits at most half a second for your charged hit.
+- **Mace alarm**: arrow, sound, time to impact and estimated damage when someone with a mace is above you.
+- **Kill effect**: sakura petals and a caption (such as "Name ✿ x3") after killing a player. A death within 5 seconds of your hit counts.
+
+**Chat commands** (prefix `;`):
+
+| Command | What it does |
+| --- | --- |
+| `;bind list` | all of the mod's binds |
+| `;bind set <key> <module>` | sets a key; never overwrites a taken one |
+| `;bind del <module>` | removes a key |
+| `;toggle <module>` | turns a module on or off |
+| `;friend add/del <name>`, `;friend list` | friends |
+| `;prefix <character>` | changes the prefix |
+| `;help` | command list |
+
+A message starting with the prefix is never sent to the server, including `;)`. Keys: `x`, `f7`, `rshift`, `mouse4`, `num5`, `[`.
+
+**Other module names**: the menu search and the commands also know common names, for example the edge jump is also `parkour`, `parcour`, `auto parkour` and `edge jump`, and aim assist is `aim`, `auto aim` and `aimbot`. Accents, spaces and letter case don't matter.
+
+### Proxy: the server does not see your IP
+The game connects to the server through a **SOCKS5** proxy, so the server sees the proxy's IP instead of yours. The **Proxy** button is in the corner of the server list, and in ClickGUI in the client panel. Enter the address as `host:port`, the login and password (if any), click **Test proxy** and turn it on. You can also paste everything at once: `host:port:login:password` or `socks5://login:password@host:port`. You need your own proxy, the mod does not provide one.
+
+- **Joining a server**, the **server list ping**, **server resource packs** and Mojang services (**login, skins and Realms**) go through the proxy.
+- If the proxy is down, the game does not connect and shows the reason. It never falls back to a direct connection. Skins will not load either.
+- Turning it on takes effect the next time you join a server. While a connection goes through the proxy, the HUD list shows "Proxy".
+- Not proxied: local network (LAN), DNS lookups, links opened in the browser, Realms world downloads and uploads, and whatever the launcher does (such as signing in to the Microsoft account). Other mods with their own connection (such as voice chat or update checks) also bypass the proxy.
+- A server with `prevent-proxy-connections=true` compares the IP you join from with the Mojang login IP. Both go through the same proxy, so they match, unless the proxy changes its IP on every connection.
+- The data is in `config/pvptricks-proxy.json`, with the password in plain text. Do not send that file to anyone.
+
 ## Building and tests
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.20.1.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.20.1.jar
+./gradlew build                                  # build/libs/pvptricks-1.21.0.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.21.0.jar
 ```
 
 **The minimal version** (`-Pminimal`) is the same mod without the cosmic sky, the cosmic ClickGUI background and the cosmic main menu (their settings are gone too). ESP skips whatever is off screen, and the pearl path, the jump check, the watermark and the HUD panels are computed less often than every frame. All other features and the config are shared. Keep only one of the two files in `mods`. In this variant files from `src/minimal` replace the files at the same path in `src/main`, so a change to such a file has to be made in both places.

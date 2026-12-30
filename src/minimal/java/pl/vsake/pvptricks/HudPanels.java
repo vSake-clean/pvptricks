@@ -63,6 +63,13 @@ public final class HudPanels {
 		return null;
 	}
 
+	/** Wszystkie bindy moda w kolejności rejestracji: klucz nazwy -> klawisz. */
+	public static java.util.Map<String, KeyMapping> keys() {
+		java.util.Map<String, KeyMapping> keys = new java.util.LinkedHashMap<>();
+		for (Bind bind : BINDS) keys.put(bind.nameKey(), bind.key());
+		return keys;
+	}
+
 	/** Linie panelu bindów w grze (bez schowanych). */
 	public static List<Line> bindLines() {
 		return bindLines(false);

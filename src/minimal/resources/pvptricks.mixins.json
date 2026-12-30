@@ -3,12 +3,16 @@
 	"package": "pl.vsake.pvptricks.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"AuthlibClientMixin",
 		"CameraMixin",
 		"ClientPlayNetworkHandlerMixin",
 		"ClientPlayerInteractionManagerMixin",
+		"ConnectionAccessor",
+		"ConnectionMixin",
 		"EntityRendererMixin",
 		"GameRendererMixin",
 		"HeldItemRendererMixin",
+		"HttpUtilMixin",
 		"InGameHudMixin",
 		"InGameOverlayRendererMixin",
 		"InteractionManagerAccessor",
@@ -19,6 +23,10 @@
 		"MinecraftClientAccessor",
 		"MinecraftClientMixin",
 		"MouseMixin",
+		"RealmsClientConfigMixin",
+		"RealmsPingMixin",
+		"ServerStatusPingerMixin",
+		"SkinTextureDownloaderMixin",
 		"ParticleManagerMixin"
 	],
 	"injectors": { "defaultRequire": 1 }

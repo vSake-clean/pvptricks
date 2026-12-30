@@ -4,6 +4,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -49,6 +50,8 @@ public class ClickGuiScreen extends Screen {
 	private final List<Panel> panels = new ArrayList<>();
 	private final List<Hit> hits = new ArrayList<>();
 	private EditBox search;
+	/** Tekst z pola i to samo po {@link Aliases#fold}. */
+	private String typed = "";
 	private String query = "";
 	private boolean laidOut;
 
@@ -60,6 +63,8 @@ public class ClickGuiScreen extends Screen {
 	private Hit slider;
 	/** Klawisz czekający na nowy bind (po ŚPM albo kliknięciu w "Bind"). */
 	private KeyMapping listening;
+	/** Wciśnięty klawisz poszedł na bind: jego litera nie może wpaść do wyszukiwarki. */
+	private boolean bindKeyHeld;
 	private Component hoverTip;
 
 	public ClickGuiScreen(Screen parent) {
@@ -103,6 +108,8 @@ public class ClickGuiScreen extends Screen {
 		final Consumer<Boolean> set;
 		final List<Setting> settings = new ArrayList<>();
 		final KeyMapping key;
+		/** Moduł bez klawisza nic nie robi: włączenie od razu pyta o klawisz, a ustawienie klawisza włącza moduł. */
+		boolean needsKey;
 		boolean open;
 		float openAnim;
 		float onAnim;
@@ -121,6 +128,11 @@ public class ClickGuiScreen extends Screen {
 
 		boolean enabled() {
 			return on != null && on.getAsBoolean();
+		}
+
+		Module needsKey() {
+			needsKey = true;
+			return this;
 		}
 	}
 
@@ -375,7 +387,14 @@ public class ClickGuiScreen extends Screen {
 								Config.LungeDir.values(), Config.LungeDir::label),
 						slider("pvptricks.kb.angle", "pvptricks.tip.ldir.direction", -180, 180, () -> c.lungeAngle, v -> c.lungeAngle = v)
 								.when(() -> c.lungeDirection == Config.LungeDir.CUSTOM),
-						show("pvptricks.tip.show.ldir", () -> c.ldirShow, v -> c.ldirShow = v)));
+						show("pvptricks.tip.show.ldir", () -> c.ldirShow, v -> c.ldirShow = v)),
+				keyModule("web", "pvptricks.tip.web",
+						bool("pvptricks.web.auto", "pvptricks.tip.web.auto", () -> c.webAuto, v -> c.webAuto = v),
+						slider("pvptricks.web.lead", "pvptricks.tip.web.lead", 0, 8, () -> c.webLead, v -> c.webLead = v),
+						show("pvptricks.tip.show.web", () -> c.webShow, v -> c.webShow = v)),
+				keyModule("anchor", "pvptricks.tip.anchor",
+						slider("pvptricks.anchor.delay", "pvptricks.tip.anchor.delay", 0, 10, () -> c.anchorDelay, v -> c.anchorDelay = v),
+						show("pvptricks.tip.show.anchor", () -> c.anchorShow, v -> c.anchorShow = v)));
 
 		panel("auto", "pvptricks.page.1", "⚙",
 				module("tick", "pvptricks.tip.tick", () -> c.tickSync, v -> c.tickSync = v,
@@ -401,7 +420,38 @@ public class ClickGuiScreen extends Screen {
 				module("antimiss", "pvptricks.tip.antimiss", () -> c.antiMiss, v -> c.antiMiss = v,
 						bool("pvptricks.antimiss.weapon", "pvptricks.tip.antimiss.weapon", () -> c.antiMissWeaponOnly, v -> c.antiMissWeaponOnly = v)),
 				module("dtap", "pvptricks.tip.dtap", () -> c.doubleTap, v -> c.doubleTap = v,
-						show("pvptricks.tip.show.dtap", () -> c.doubleTapShow, v -> c.doubleTapShow = v)));
+						show("pvptricks.tip.show.dtap", () -> c.doubleTapShow, v -> c.doubleTapShow = v)),
+				module("autocrystal", "pvptricks.tip.autocrystal", () -> c.autoCrystal, v -> c.autoCrystal = v,
+						bool("pvptricks.crystal.break", "pvptricks.tip.crystal.break", () -> c.crystalBreak, v -> c.crystalBreak = v),
+						bool("pvptricks.crystal.place", "pvptricks.tip.crystal.place", () -> c.crystalPlace, v -> c.crystalPlace = v),
+						bool("pvptricks.crystal.obsidian", "pvptricks.tip.crystal.obsidian", () -> c.crystalObsidian, v -> c.crystalObsidian = v),
+						bool("pvptricks.crystal.mine", "pvptricks.tip.crystal.mine", () -> c.crystalOnlyMine, v -> c.crystalOnlyMine = v)
+								.when(() -> c.crystalBreak),
+						slider("pvptricks.crystal.breakdelay", "pvptricks.tip.crystal.breakdelay", 0, 10, () -> c.crystalBreakDelay, v -> c.crystalBreakDelay = v)
+								.when(() -> c.crystalBreak),
+						slider("pvptricks.crystal.placedelay", "pvptricks.tip.crystal.placedelay", 1, 20, () -> c.crystalPlaceDelay, v -> c.crystalPlaceDelay = v)
+								.when(() -> c.crystalPlace || c.crystalObsidian),
+						slider("pvptricks.crystal.mindamage", "pvptricks.tip.crystal.mindamage", 1, 20, () -> c.crystalMinDamage, v -> c.crystalMinDamage = v)
+								.when(() -> c.crystalPlace || c.crystalObsidian),
+						show("pvptricks.tip.show.crystal", () -> c.crystalShow, v -> c.crystalShow = v)
+								.when(() -> c.crystalPlace || c.crystalObsidian)),
+				module("antiweb", "pvptricks.tip.antiweb", () -> c.antiWeb, v -> c.antiWeb = v,
+						slider("pvptricks.antiweb.delay", "pvptricks.tip.antiweb.delay", 0, 20, () -> c.antiWebDelay, v -> c.antiWebDelay = v),
+						bool("pvptricks.antiweb.pickup", "pvptricks.tip.antiweb.pickup", () -> c.antiWebPickUp, v -> c.antiWebPickUp = v),
+						show("pvptricks.tip.show.mlg", () -> c.antiWebShow, v -> c.antiWebShow = v)),
+				module("autoshield", "pvptricks.tip.autoshield", () -> c.autoShield, v -> c.autoShield = v,
+						bool("pvptricks.autoshield.mace", "pvptricks.tip.autoshield.mace", () -> c.autoShieldMace, v -> c.autoShieldMace = v),
+						bool("pvptricks.autoshield.arrows", "pvptricks.tip.autoshield.arrows", () -> c.autoShieldArrows, v -> c.autoShieldArrows = v),
+						bool("pvptricks.autoshield.turn", "pvptricks.tip.autoshield.turn", () -> c.autoShieldTurn, v -> c.autoShieldTurn = v)),
+				module("refill", "pvptricks.tip.refill", () -> c.autoRefill, v -> c.autoRefill = v,
+						slider("pvptricks.refill.threshold", "pvptricks.tip.refill.threshold", 0, 15, () -> c.refillThreshold, v -> c.refillThreshold = v),
+						slider("pvptricks.refill.delay", "pvptricks.tip.refill.delay", 1, 20, () -> c.refillDelay, v -> c.refillDelay = v),
+						bool("pvptricks.refill.pearls", "pvptricks.tip.refill", () -> c.refillPearls, v -> c.refillPearls = v),
+						bool("pvptricks.refill.wind", "pvptricks.tip.refill", () -> c.refillWind, v -> c.refillWind = v),
+						bool("pvptricks.refill.gapples", "pvptricks.tip.refill", () -> c.refillGapples, v -> c.refillGapples = v)),
+				module("gapple", "pvptricks.tip.gapple", () -> c.autoGapple, v -> c.autoGapple = v,
+						slider("pvptricks.gapple.health", "pvptricks.tip.gapple.health", 1, 19, () -> c.autoGappleHealth, v -> c.autoGappleHealth = v),
+						slider("pvptricks.gapple.notch", "pvptricks.tip.gapple.notch", 0, 19, () -> c.autoGappleNotch, v -> c.autoGappleNotch = v)));
 
 		panel("move", "pvptricks.page.2", "➹",
 				module("autosprint", "pvptricks.tip.autosprint", () -> c.autoSprint, v -> c.autoSprint = v),
@@ -500,6 +550,11 @@ public class ClickGuiScreen extends Screen {
 				module("hitfx", "pvptricks.tip.hitfx", () -> c.hitFx, v -> c.hitFx = v,
 						bool("pvptricks.hitfx.flash", "pvptricks.tip.hitfx.flash", () -> c.hitFxFlash, v -> c.hitFxFlash = v),
 						bool("pvptricks.hitfx.numbers", "pvptricks.tip.hitfx.numbers", () -> c.hitFxNumbers, v -> c.hitFxNumbers = v)),
+				module("killfx", "pvptricks.tip.killfx", () -> c.killFx, v -> c.killFx = v,
+						choice("pvptricks.killfx.text", "pvptricks.tip.killfx.text", () -> c.killFxText, v -> c.killFxText = v,
+								Config.KillText.values(), Config.KillText::label),
+						slider("pvptricks.killfx.petals", "pvptricks.tip.killfx.petals", 10, 300, () -> c.killFxPetals, v -> c.killFxPetals = v),
+						bool("pvptricks.killfx.sound", "pvptricks.tip.killfx.sound", () -> c.killFxSound, v -> c.killFxSound = v)),
 				module("crosshair", "pvptricks.tip.crosshair", () -> c.crosshair, v -> c.crosshair = v,
 						slider("pvptricks.crosshair.length", "pvptricks.tip.crosshair", 1, 10, () -> c.crosshairLength, v -> c.crosshairLength = v),
 						slider("pvptricks.crosshair.gap", "pvptricks.tip.crosshair", 0, 8, () -> c.crosshairGap, v -> c.crosshairGap = v),
@@ -518,7 +573,7 @@ public class ClickGuiScreen extends Screen {
 						bool("pvptricks.zoom.scroll", "pvptricks.tip.zoom.scroll", () -> c.zoomScroll, v -> c.zoomScroll = v),
 						bool("pvptricks.zoom.keep", "pvptricks.tip.zoom.keep", () -> c.zoomKeepScroll, v -> c.zoomKeepScroll = v)
 								.when(() -> c.zoomScroll),
-						bool("pvptricks.zoom.mouse", "pvptricks.tip.zoom.mouse", () -> c.zoomSlowMouse, v -> c.zoomSlowMouse = v)),
+						bool("pvptricks.zoom.mouse", "pvptricks.tip.zoom.mouse", () -> c.zoomSlowMouse, v -> c.zoomSlowMouse = v)).needsKey(),
 				keyModule("freecam", "pvptricks.tip.freecam",
 						slider("pvptricks.freecam.speed", "pvptricks.tip.freecam", 1, 30, () -> c.freecamSpeed, v -> c.freecamSpeed = v)));
 
@@ -558,7 +613,10 @@ public class ClickGuiScreen extends Screen {
 						bool("pvptricks.automace.wind", "pvptricks.tip.automace.wind", () -> c.autoMaceWind, v -> c.autoMaceWind = v),
 						bool("pvptricks.aim.players", "pvptricks.tip.automace.players", () -> c.autoMacePlayersOnly, v -> c.autoMacePlayersOnly = v),
 						show("pvptricks.tip.show.automace", () -> c.autoMaceShow, v -> c.autoMaceShow = v)),
-				module("macechest", "pvptricks.tip.macechest", () -> c.maceChest, v -> c.maceChest = v));
+				module("macechest", "pvptricks.tip.macechest", () -> c.maceChest, v -> c.maceChest = v),
+				module("macealarm", "pvptricks.tip.macealarm", () -> c.maceAlarm, v -> c.maceAlarm = v,
+						bool("pvptricks.macealarm.sound", "pvptricks.tip.macealarm.sound", () -> c.maceAlarmSound, v -> c.maceAlarmSound = v),
+						bool("pvptricks.macealarm.any", "pvptricks.tip.macealarm.any", () -> c.maceAlarmAny, v -> c.maceAlarmAny = v)));
 
 		panel("aim", "pvptricks.cat.aim", "◎",
 				module("aim", "pvptricks.tip.aim", () -> c.aimAssist, v -> c.aimAssist = v,
@@ -621,11 +679,14 @@ public class ClickGuiScreen extends Screen {
 				bool("pvptricks.gui.watermark.ping", "pvptricks.tip.gui.watermark", () -> c.watermarkPing, v -> c.watermarkPing = v),
 				bool("pvptricks.gui.watermark.server", "pvptricks.tip.gui.watermark", () -> c.watermarkServer, v -> c.watermarkServer = v),
 				action("pvptricks.hudedit.open", "pvptricks.tip.hud.move", s -> s.open(new HudEditScreen(s))));
+		// Bez włącznika tutaj: włączyć można dopiero z wpisanym adresem, a tego pilnuje ekran proxy.
+		Module proxy = new Module("pvptricks.name.proxy", "pvptricks.tip.proxy", null, null,
+				action("pvptricks.proxy.open", "pvptricks.tip.proxy", s -> s.open(new ProxyScreen(s))));
 		if (!Flavor.COSMIC) {
 			for (Panel p : panels) p.modules.removeIf(m -> m.nameKey.equals("pvptricks.name.cosmicsky"));
 			gui.settings.removeIf(s -> s.labelKey.equals("pvptricks.gui.cosmic") || s.labelKey.equals("pvptricks.gui.menucosmic"));
 		}
-		panels.add(new Panel("client", Component.translatable("pvptricks.cat.client"), "✦", new ArrayList<>(List.of(gui, watermark, hud))));
+		panels.add(new Panel("client", Component.translatable("pvptricks.cat.client"), "✦", new ArrayList<>(List.of(gui, watermark, hud, proxy))));
 	}
 
 	// ------------------------------------------------------------------ układ
@@ -649,8 +710,11 @@ public class ClickGuiScreen extends Screen {
 		search.setBordered(false);
 		search.setMaxLength(32);
 		search.setHint(Component.translatable("pvptricks.gui.search").withColor(DIM));
-		search.setValue(query);
-		search.setResponder(text -> query = text.trim().toLowerCase(Locale.ROOT));
+		search.setValue(typed);
+		search.setResponder(text -> {
+			typed = text;
+			query = Aliases.fold(text);
+		});
 		addWidget(search);
 		setInitialFocus(search);
 		if (!laidOut) {
@@ -764,11 +828,29 @@ public class ClickGuiScreen extends Screen {
 
 	private boolean matches(Module m) {
 		if (query.isEmpty()) return true;
-		if (Component.translatable(m.nameKey).getString().toLowerCase(Locale.ROOT).contains(query)) return true;
+		if (Aliases.matches(m.nameKey, Component.translatable(m.nameKey).getString(), query)) return true;
 		for (Setting s : m.settings) {
-			if (s.label().getString().toLowerCase(Locale.ROOT).contains(query)) return true;
+			if (Aliases.fold(s.label().getString()).contains(query)) return true;
 		}
 		return false;
+	}
+
+	/** Moduł widziany z komend: przełącznik (null, gdy działa tylko pod klawiszem) i to, czy klawisz go włącza. */
+	public record Entry(String nameKey, BooleanSupplier on, Consumer<Boolean> set, boolean needsKey) {
+	}
+
+	private static List<Entry> entries;
+
+	/** Te same moduły co w menu, bez otwierania go. */
+	public static List<Entry> entries() {
+		if (entries == null) {
+			List<Entry> list = new ArrayList<>();
+			for (Panel p : new ClickGuiScreen(null).panels) {
+				for (Module m : p.modules) list.add(new Entry(m.nameKey, m.on, m.set, m.needsKey));
+			}
+			entries = List.copyOf(list);
+		}
+		return entries;
 	}
 
 	private static int settingsHeight(Module m) {
@@ -1044,8 +1126,12 @@ public class ClickGuiScreen extends Screen {
 
 	private void moduleClick(Module m, int button) {
 		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-			if (m.on != null) m.set.accept(!m.enabled());
-			else m.open = !m.open;
+			if (m.on != null) {
+				m.set.accept(!m.enabled());
+				if (m.needsKey && m.enabled() && m.key != null && m.key.isUnbound()) listening = m.key;
+			} else {
+				m.open = !m.open;
+			}
 		} else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
 			if (!m.settings.isEmpty()) m.open = !m.open;
 		} else if (button == InputConstants.MOUSE_BUTTON_MIDDLE && m.key != null) {
@@ -1102,6 +1188,7 @@ public class ClickGuiScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent input) {
 		if (listening != null) {
+			bindKeyHeld = true;
 			int key = input.key();
 			if (key == InputConstants.KEY_ESCAPE) {
 				listening = null;
@@ -1112,17 +1199,35 @@ public class ClickGuiScreen extends Screen {
 			}
 			return true;
 		}
-		if (input.key() == InputConstants.KEY_ESCAPE && !query.isEmpty()) {
+		if (input.key() == InputConstants.KEY_ESCAPE && !typed.isEmpty()) {
 			search.setValue("");
 			return true;
 		}
 		return super.keyPressed(input);
 	}
 
+	@Override
+	public boolean keyReleased(KeyEvent input) {
+		bindKeyHeld = false;
+		return super.keyReleased(input);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent input) {
+		return bindKeyHeld || super.charTyped(input);
+	}
+
 	private void rebind(KeyMapping key, InputConstants.Key code) {
 		key.setKey(code);
 		KeyMapping.resetMapping();
 		if (minecraft != null) minecraft.options.save();
+		if (!key.isUnbound()) {
+			for (Panel p : panels) {
+				for (Module m : p.modules) {
+					if (m.needsKey && m.key == key) m.set.accept(true);
+				}
+			}
+		}
 		listening = null;
 	}
 

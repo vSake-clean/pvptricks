@@ -155,6 +155,15 @@ public class Config {
 		}
 	}
 
+	/** Napis kill effectu. */
+	public enum KillText {
+		NICK, SKILL, RANDOM, NONE;
+
+		public Component label() {
+			return Component.translatable("pvptricks.killfx.text." + name().toLowerCase(Locale.ROOT));
+		}
+	}
+
 	/** Kolor akcentu ClickGUI: dwa końce animowanego gradientu. */
 	public enum GuiAccent {
 		VIOLET(0xFF6A3DFF, 0xFFC04BFF), BLUE(0xFF2F6BFF, 0xFF3FD0FF), MINT(0xFF00C6A0, 0xFF4BE3FF),
@@ -471,6 +480,73 @@ public class Config {
 	public int pearlFollowDelay = 0;
 	public boolean pearlFollowShow = true;
 
+	// Pajęczyna pod nogi
+	/** Sama stawia po twoim trafieniu; klawisz działa zawsze. */
+	public boolean webAuto = false;
+	/** Tyle ticków ruchu celu do przodu (ping dolicza się sam). */
+	public int webLead = 2;
+	public boolean webShow = true;
+
+	// Auto crystal: trzy niezależne części
+	public boolean autoCrystal = false;
+	public boolean crystalBreak = true;
+	public boolean crystalPlace = false;
+	public boolean crystalObsidian = false;
+	/** Wysadza tylko kryształy postawione przez ciebie. */
+	public boolean crystalOnlyMine = true;
+	public int crystalBreakDelay = 0;
+	public int crystalPlaceDelay = 2;
+	/** Mod sam stawia tylko tam, gdzie wybuch zabierze celowi co najmniej tyle HP. */
+	public int crystalMinDamage = 4;
+	public boolean crystalShow = true;
+
+	// Anchor na klik
+	/** Ticki między postawieniem, ładowaniem i detonacją. */
+	public int anchorDelay = 1;
+	public boolean anchorShow = true;
+
+	// Anti-web
+	public boolean antiWeb = false;
+	public int antiWebDelay = 2;
+	public boolean antiWebPickUp = true;
+	public boolean antiWebShow = true;
+
+	// Auto tarcza
+	public boolean autoShield = false;
+	public boolean autoShieldMace = true;
+	public boolean autoShieldArrows = true;
+	/** Obraca kamerę do zagrożenia; bez tego tarcza idzie w górę tylko, gdy stoisz przodem. */
+	public boolean autoShieldTurn = false;
+
+	// Auto refill
+	public boolean autoRefill = false;
+	public int refillThreshold = 4;
+	public int refillDelay = 2;
+	public boolean refillPearls = true;
+	public boolean refillWind = true;
+	public boolean refillGapples = true;
+
+	// Auto gapple
+	public boolean autoGapple = false;
+	public int autoGappleHealth = 10;
+	/** Poniżej tylu HP je enchantowane. */
+	public int autoGappleNotch = 5;
+
+	// Mace alarm
+	public boolean maceAlarm = false;
+	public boolean maceAlarmSound = true;
+	/** Ostrzega też przed spadającymi bez mace w ręce (mogą ją wyjąć w ostatnim ticku). */
+	public boolean maceAlarmAny = false;
+
+	// Kill effect
+	public boolean killFx = false;
+	public KillText killFxText = KillText.NICK;
+	public int killFxPetals = 80;
+	public boolean killFxSound = true;
+
+	/** Znak, od którego zaczynają się komendy moda na czacie. */
+	public String commandPrefix = ";";
+
 	// Kosmiczny styl: niebo
 	public boolean cosmicSky = true;
 	public int cosmicStrength = 100;
@@ -619,6 +695,19 @@ public class Config {
 		pearlFollowRange = Math.clamp(pearlFollowRange, 8, 80);
 		pearlFollowError = Math.clamp(pearlFollowError, 1, 8);
 		pearlFollowDelay = Math.clamp(pearlFollowDelay, 0, 10);
+		webLead = Math.clamp(webLead, 0, 8);
+		crystalBreakDelay = Math.clamp(crystalBreakDelay, 0, 10);
+		crystalPlaceDelay = Math.clamp(crystalPlaceDelay, 1, 20);
+		crystalMinDamage = Math.clamp(crystalMinDamage, 1, 20);
+		anchorDelay = Math.clamp(anchorDelay, 0, 10);
+		antiWebDelay = Math.clamp(antiWebDelay, 0, 20);
+		refillThreshold = Math.clamp(refillThreshold, 0, 15);
+		refillDelay = Math.clamp(refillDelay, 1, 20);
+		autoGappleHealth = Math.clamp(autoGappleHealth, 1, 19);
+		autoGappleNotch = Math.clamp(autoGappleNotch, 0, 19);
+		if (killFxText == null) killFxText = KillText.NICK;
+		killFxPetals = Math.clamp(killFxPetals, 10, 300);
+		if (!validPrefix(commandPrefix)) commandPrefix = ";";
 		if (hudElements == null) hudElements = new java.util.HashMap<>();
 		hudElements.values().removeIf(java.util.Objects::isNull);
 		for (HudPos p : hudElements.values()) {
@@ -639,6 +728,11 @@ public class Config {
 		guiScale = Math.clamp(guiScale, 50, 150);
 		if (guiPanels == null) guiPanels = new java.util.HashMap<>();
 		guiPanels.values().removeIf(java.util.Objects::isNull);
+	}
+
+	/** Jeden znak, który nie jest literą, cyfrą ani "/" (tym zaczynają się komendy gry). */
+	public static boolean validPrefix(String s) {
+		return s != null && s.length() == 1 && s.charAt(0) > ' ' && !Character.isLetterOrDigit(s.charAt(0)) && s.charAt(0) != '/';
 	}
 
 	private static float clamp01(float v, float fallback) {

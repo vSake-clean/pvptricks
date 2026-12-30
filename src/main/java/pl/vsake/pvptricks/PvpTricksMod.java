@@ -32,12 +32,14 @@ public class PvpTricksMod implements ClientModInitializer {
 
 	private enum Toggle { TICK, SHIELD, CART, CRIT, AXE, STUN, MLG, DTAP, AIM, AUTOMACE, EDGE, JUMPCHECK, ESP,
 		AUTOSPRINT, SCAFFOLD, STORAGEESP, ITEMESP, ANTIMISS, FULLBRIGHT, BLOCKESP, AUTOTOTEM, NORENDER,
-		TRIGGERBOT, PEARLFOLLOW }
+		TRIGGERBOT, PEARLFOLLOW, AUTOCRYSTAL, ANTIWEB, AUTOSHIELD, REFILL, GAPPLE, MACEALARM, KILLFX }
 
 	@Override
 	public void onInitializeClient() {
 		config = Config.load();
 		Friends.reload();
+		ProxyScreen.register();
+		Commands.init();
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("pvptricks", "main"));
 		KeyMapping guiKey = key("gui", InputConstants.KEY_RSHIFT, category);
@@ -83,6 +85,15 @@ public class PvpTricksMod implements ClientModInitializer {
 		KeyMapping triggerKey = key("trigger_bot", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping pearlStrikeKey = key("pearl_strike", InputConstants.KEY_K, category);
 		KeyMapping pearlFollowKey = key("pearl_follow", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping webKey = key("web", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping anchorKey = key("anchor", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping autoCrystalKey = key("auto_crystal", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping antiWebKey = key("anti_web", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping autoShieldKey = key("auto_shield", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping refillKey = key("auto_refill", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping gappleKey = key("auto_gapple", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping maceAlarmKey = key("mace_alarm", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping killFxKey = key("kill_fx", InputConstants.UNKNOWN.getValue(), category);
 		Zoom.init(zoomKey);
 		// Rejestracja elementów HUD (kolejność = kolejność rysowania).
 		List.of(Watermark.INSTANCE, CoordsHud.INSTANCE, Keystrokes.INSTANCE, PotionHud.INSTANCE, InventoryHud.INSTANCE, ComboCounter.INSTANCE);
@@ -130,6 +141,16 @@ public class PvpTricksMod implements ClientModInitializer {
 		HudPanels.bind(spearMaceKey, "pvptricks.name.spearmace", AirStrike::spearActive);
 		HudPanels.bind(backstabKey, "pvptricks.name.backstab", AirStrike::elytraActive);
 
+		HudPanels.bind(webKey, "pvptricks.name.web", () -> config.webAuto);
+		HudPanels.bind(anchorKey, "pvptricks.name.anchor", () -> false);
+		HudPanels.bind(autoCrystalKey, "pvptricks.name.autocrystal", () -> config.autoCrystal);
+		HudPanels.bind(antiWebKey, "pvptricks.name.antiweb", () -> config.antiWeb);
+		HudPanels.bind(autoShieldKey, "pvptricks.name.autoshield", () -> config.autoShield);
+		HudPanels.bind(refillKey, "pvptricks.name.refill", () -> config.autoRefill);
+		HudPanels.bind(gappleKey, "pvptricks.name.gapple", () -> config.autoGapple);
+		HudPanels.bind(maceAlarmKey, "pvptricks.name.macealarm", () -> config.maceAlarm);
+		HudPanels.bind(killFxKey, "pvptricks.name.killfx", () -> config.killFx);
+
 		ClientTickEvents.START_CLIENT_TICK.register(client -> {
 			Easy360.startTick(client);
 			EdgeJump.startTick(client);
@@ -167,6 +188,16 @@ public class PvpTricksMod implements ClientModInitializer {
 				TriggerBot.reset();
 				PearlStrike.reset();
 				PearlFollow.reset();
+				UseHold.reset();
+				MaceAlarm.reset();
+				AutoShield.reset();
+				AutoGapple.reset();
+				AutoRefill.reset();
+				AntiWeb.reset();
+				WebTrap.reset();
+				AutoCrystal.reset();
+				AnchorBomb.reset();
+				KillFx.reset();
 			} else {
 				while (guiKey.consumeClick()) client.gui.setScreen(new ClickGuiScreen(client.gui.screen()));
 				while (kbKey.consumeClick()) onTechniqueKey(client, Technique.KB);
@@ -200,6 +231,26 @@ public class PvpTricksMod implements ClientModInitializer {
 				while (noRenderKey.consumeClick()) onToggleKey(client, Toggle.NORENDER);
 				while (triggerKey.consumeClick()) onToggleKey(client, Toggle.TRIGGERBOT);
 				while (pearlFollowKey.consumeClick()) onToggleKey(client, Toggle.PEARLFOLLOW);
+				while (autoCrystalKey.consumeClick()) onToggleKey(client, Toggle.AUTOCRYSTAL);
+				while (antiWebKey.consumeClick()) onToggleKey(client, Toggle.ANTIWEB);
+				while (autoShieldKey.consumeClick()) onToggleKey(client, Toggle.AUTOSHIELD);
+				while (refillKey.consumeClick()) onToggleKey(client, Toggle.REFILL);
+				while (gappleKey.consumeClick()) onToggleKey(client, Toggle.GAPPLE);
+				while (maceAlarmKey.consumeClick()) onToggleKey(client, Toggle.MACEALARM);
+				while (killFxKey.consumeClick()) onToggleKey(client, Toggle.KILLFX);
+				while (webKey.consumeClick()) WebTrap.key(client);
+				while (anchorKey.consumeClick()) AnchorBomb.start(client);
+				// Najpierw obrona: tarcza i jabłko trzymają używanie, więc reszta wtedy czeka.
+				UseHold.tick(client);
+				MaceAlarm.tick(client);
+				AutoShield.tick(client);
+				AutoGapple.tick(client);
+				AutoRefill.tick(client);
+				AntiWeb.tick(client);
+				WebTrap.tick(client);
+				AnchorBomb.tick(client);
+				AutoCrystal.tick(client);
+				KillFx.tick(client);
 				Zoom.tick(client);
 				PearlStrike.tick(client);
 				while (pearlStrikeKey.consumeClick()) PearlStrike.key(client);
@@ -323,6 +374,13 @@ public class PvpTricksMod implements ClientModInitializer {
 			case AUTOTOTEM -> config.autoTotem = !config.autoTotem;
 			case NORENDER -> config.noRender = !config.noRender;
 			case TRIGGERBOT -> config.triggerBot = !config.triggerBot;
+			case AUTOCRYSTAL -> config.autoCrystal = !config.autoCrystal;
+			case ANTIWEB -> config.antiWeb = !config.antiWeb;
+			case AUTOSHIELD -> config.autoShield = !config.autoShield;
+			case REFILL -> config.autoRefill = !config.autoRefill;
+			case GAPPLE -> config.autoGapple = !config.autoGapple;
+			case MACEALARM -> config.maceAlarm = !config.maceAlarm;
+			case KILLFX -> config.killFx = !config.killFx;
 			case PEARLFOLLOW -> config.pearlFollow = !config.pearlFollow;
 		};
 		config.save();
@@ -342,6 +400,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		JumpCheck.render(context, client);
 		BedPearl.render(context, client);
 		Zoom.render(context, client);
+		MaceAlarm.render(context, client);
 		HudElement.renderAll(context, client);
 		// Na ekranie przesuwania HUD panele rysuje sam ekran.
 		if (client.gui.screen() instanceof HudEditScreen) return;
@@ -394,7 +453,16 @@ public class PvpTricksMod implements ClientModInitializer {
 		if (config.bridgeAssist) hudLine(lines, Component.translatable("pvptricks.name.bridgeassist"), null, 0xFFFFAA00);
 		if (config.triggerBot) hudLine(lines, Component.translatable("pvptricks.name.trigger"), null, 0xFFFF5555);
 		if (config.pearlFollow) hudLine(lines, Component.translatable("pvptricks.name.pearlfollow"), null, 0xFF55DDAA);
+		if (config.autoCrystal) hudLine(lines, Component.translatable("pvptricks.name.autocrystal"), null, 0xFFFF77CC);
+		if (config.antiWeb) hudLine(lines, Component.translatable("pvptricks.name.antiweb"), null, 0xFFEEEEEE);
+		if (config.autoShield) hudLine(lines, Component.translatable("pvptricks.name.autoshield"), null, 0xFF5599FF);
+		if (config.autoRefill) hudLine(lines, Component.translatable("pvptricks.name.refill"), null, 0xFF55DDAA);
+		if (config.autoGapple) hudLine(lines, Component.translatable("pvptricks.name.gapple"), null, 0xFFFFD700);
+		if (config.maceAlarm) hudLine(lines, Component.translatable("pvptricks.name.macealarm"), null, 0xFFFF7F3F);
+		if (config.killFx) hudLine(lines, Component.translatable("pvptricks.name.killfx"), null, 0xFFFF9FCF);
+		if (config.webAuto) hudLine(lines, Component.translatable("pvptricks.name.web"), null, 0xFFEEEEEE);
 		if (Zoom.active()) hudLine(lines, Component.translatable("pvptricks.name.zoom"), null, 0xFFFFFFFF);
+		if (ProxyNet.active(Minecraft.getInstance())) hudLine(lines, Component.translatable("pvptricks.name.proxy"), null, 0xFF55FF55);
 		if (config.blockEsp) hudLine(lines, Component.translatable("pvptricks.hud.blockesp", BlockEsp.count()), null, 0xFF4BE3FF);
 
 		return lines;

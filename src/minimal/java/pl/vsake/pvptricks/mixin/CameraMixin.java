@@ -58,6 +58,7 @@ public abstract class CameraMixin {
 		ItemEsp.frame(focusedEntity, tickProgress);
 		BlockEsp.frame(focusedEntity, tickProgress);
 		HitFx.frame();
+		pl.vsake.pvptricks.KillFx.frame();
 	}
 
 	/** Freecam: po tym, jak gra ustawiła kamerę za graczem, przenosi ją tam, gdzie lata. */

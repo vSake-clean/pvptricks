@@ -294,11 +294,50 @@ Techniki dzieją się w jednym ticku, więc normalnie nic z nich nie widać. Pod
 
 Lot perły w obu modułach liczony jest fizyką 1.21.2+ (najpierw opadanie, potem ruch), bez rozrzutu serwera; na serwerach 1.8-1.21.1 daleki rzut może trafić 1-2 kratki obok.
 
+### Shake Client 1.21.0: crystal, anchor, pajęczyny, obrona i komendy
+Wszystkie nowe moduły startują wyłączone i bez klawisza.
+
+- **Auto crystal** („Automaty”): trzy osobne przełączniki. *Detonuj kryształy* (domyślnie jedyny włączony) uderza kryształ zaraz po tym, jak go postawisz. *Stawiaj kryształy* sam kładzie je na obsydianie lub bedrocku tam, gdzie najmocniej zranią najbliższego przeciwnika. *Stawiaj obsydian* dokłada obsydian, gdy przy celu nie ma dobrego. „Tylko moje kryształy” pomija cudze. Mod liczy obrażenia tak jak serwer (zasłonięcie, poziom trudności, pancerz, ochrona) i nie detonuje, gdy wybuch by cię zabił. Totem się nie liczy.
+- **Anchor na klik** („Na klik”): jeden klawisz stawia anchor, ładuje go glowstone i detonuje. Ta sama ochrona przed samobójstwem. W wymiarze, w którym anchor nie wybucha (Nether), nic nie robi.
+- **Pajęczyna pod nogi** („Na klik”): klawisz stawia pajęczynę tam, gdzie cel zaraz będzie (jego ruch + ping). Osobny przełącznik „Sama po hicie”.
+- **Anti-web** („Automaty”): w pajęczynie wylewa wodę z wiadra, a potem ją zabiera. W Netherze nie działa.
+- **Auto tarcza** („Automaty”): podnosi tarczę na mace z góry i na strzały. Bierze ją z lewej ręki, a gdy jest tam totem, z hotbara. Tarcza kryje tylko przód, więc bez opcji „Obróć kamerę do zagrożenia” idzie w górę tylko, gdy stoisz przodem.
+- **Auto refill** („Automaty”): dokłada na hotbar perły, wind charge i złote jabłka z plecaka, bez otwierania ekwipunku.
+- **Auto gapple** („Automaty”): poniżej progu HP je zwykłe jabłko, przy bardzo niskim enchantowane. Czeka najwyżej pół sekundy na twój naładowany hit.
+- **Mace alarm** („Mace”): strzałka, dźwięk, czas do uderzenia i szacowane obrażenia, gdy ktoś z mace jest nad tobą.
+- **Kill effect** („Render”): płatki sakury i napis (np. „Nick ✿ x3”) po zabiciu gracza. Liczy się śmierć do 5 sekund po twoim trafieniu.
+
+**Komendy na czacie** (prefiks `;`):
+
+| Komenda | Co robi |
+| --- | --- |
+| `;bind list` | wszystkie bindy moda |
+| `;bind set <klawisz> <moduł>` | ustawia klawisz; zajętego nie nadpisze |
+| `;bind del <moduł>` | usuwa klawisz |
+| `;toggle <moduł>` | włącza albo wyłącza moduł |
+| `;friend add/del <nick>`, `;friend list` | przyjaciele |
+| `;prefix <znak>` | zmienia prefiks |
+| `;help` | lista komend |
+
+Wiadomość zaczynająca się od prefiksu nigdy nie idzie na serwer, także `;)`. Klawisze: `x`, `f7`, `rshift`, `mysz4`, `num5`, `[`.
+
+**Inne nazwy modułów**: wyszukiwarka w menu i komendy znają też nazwy potoczne i angielskie, np. „Skok z krawędzi” to też `parkour`, `parcour`, `auto parkour` i `edge jump`, a „Wsparcie celowania” to `aim`, `auto aim` i `aimbot`. Polskie znaki, spacje i wielkość liter nie mają znaczenia.
+
+### Proxy: serwer nie widzi twojego IP
+Gra łączy się z serwerem przez proxy **SOCKS5**, więc serwer widzi IP proxy zamiast twojego. Przycisk **Proxy** jest w rogu listy serwerów, a w ClickGUI w panelu klienta. Wpisz adres `host:port`, login i hasło (jeśli są), kliknij **Sprawdź proxy** i włącz. Można też wkleić całość naraz: `host:port:login:hasło` albo `socks5://login:hasło@host:port`. Proxy trzeba mieć własne, mod żadnego nie daje.
+
+- Przez proxy idzie **wejście na serwer**, **ping na liście serwerów**, **paczki zasobów serwera** oraz usługi Mojang: **logowanie, skiny i Realms**.
+- Gdy proxy nie działa, gra się nie połączy i pokaże powód. Nigdy nie próbuje wtedy wprost. Nie wczytają się też skiny.
+- Włączenie działa od następnego wejścia na serwer. Gdy połączenie idzie przez proxy, w liście włączonych na HUD jest „Proxy”.
+- Bez proxy idą: sieć lokalna (LAN), zapytania DNS, linki otwierane w przeglądarce, pobieranie i wysyłanie kopii światów Realms oraz to, co robi launcher (np. logowanie do konta Microsoft). Inne mody z własnym połączeniem (np. czat głosowy albo sprawdzanie aktualizacji) też omijają proxy.
+- Serwer z `prevent-proxy-connections=true` porównuje IP wejścia z IP logowania w Mojang. Oba idą przez to samo proxy, więc się zgadzają, chyba że proxy zmienia IP przy każdym połączeniu.
+- Dane są w `config/pvptricks-proxy.json`, hasło zwykłym tekstem. Nie wysyłaj nikomu tego pliku.
+
 ## Budowanie i testy
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.20.1.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.20.1.jar
+./gradlew build                                  # build/libs/pvptricks-1.21.0.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.21.0.jar
 ```
 
 **Wersja minimalistyczna** (`-Pminimal`) to ten sam mod bez kosmicznego nieba, kosmicznego tła ClickGUI i kosmicznego menu głównego (nie ma ich też w ustawieniach). ESP nie rysuje tego, co poza ekranem, a tor perły, „Czy doskoczę”, watermark i panele HUD liczą się rzadziej niż co klatkę. Wszystkie pozostałe funkcje i config są wspólne. W `mods` trzymaj tylko jeden z tych dwóch plików. Pliki z `src/minimal` zastępują w tym wariancie pliki o tej samej ścieżce z `src/main`, więc zmianę w takim pliku trzeba zrobić w obu miejscach.
