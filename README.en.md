@@ -305,7 +305,11 @@ All new modules start turned off and without a key.
 - **Auto refill**: tops up pearls, wind charges and golden apples on the hotbar from your inventory without opening it.
 - **Auto gapple**: eats a regular apple below the HP threshold, an enchanted one at very low HP. Waits at most half a second for your charged hit.
 - **Mace alarm**: arrow, sound, time to impact and estimated damage when someone with a mace is above you.
-- **Kill effect**: a cherry blossom, petals and a caption (such as "Name ✿ x3") after killing a player. Since 1.26.0 it also recognises kills from server messages.
+- **Kill effect**: an effect and a caption (such as "Name ✿ x3") after killing a player. Styles: cherry blossom, black hole, lightning, ice, supernova or random. Since 1.26.0 it also recognises kills from server messages.
+- **Auto armor**: puts on the best armor from your inventory and replaces nearly broken pieces.
+- **Block clutch**: catches you with a block when you fall off a bridge or into the void, and places something soft before you land.
+- **Bow aim marker**: a dot where you have to aim to hit a running player.
+- **Armor durability**, **Target HUD**, **Cooldowns** ("HUD"): three PvP panels.
 
 **Chat commands** (prefix `;`):
 
@@ -342,6 +346,25 @@ A message starting with the prefix is not sent to the server by itself, includin
 
 **Taken key**: the menu says who uses it and only sets it on the second press. A key shared by two binds is red in the module settings.
 
+### Shake Client 1.27.1: aiming during Freelook
+Aim assist and Bridge assist now also work while Freelook is on. They turn the character, and the camera keeps orbiting the way your mouse moves it. The target is picked by where the character looks, not the camera, so you can look behind and the character won't turn around. WASD works relative to the character, so your running direction changes with it.
+
+### Shake Client 1.27.0: PvP HUDs, auto armor, block clutch and bow aim marker
+Everything is off by default and has no keys assigned.
+
+**Three HUD panels** (move and scale them in the HUD editor):
+- *Armor durability*: what each piece has left, in percent or points, stacked or side by side. Below a threshold the piece blinks and you hear one sound.
+- *Target HUD*: HP, armor, held items, distance, HP difference and a counter of popped totems.
+- *Cooldowns*: seconds until the next pearl, wind charge, shield and so on.
+
+**Auto armor** puts on the best armor from your inventory without opening it, one piece at a time. It leaves elytra and Curse of Binding items alone. If the server undoes the change three times in a row, it pauses for 10 seconds.
+
+**Block clutch** has two parts. *Block under your feet* predicts your path and places a block (or a few) from the nearest wall. *Soft landing* places slime, powder snow, hay, honey, vines or a cobweb just above the ground, in the Nether too. Shift turns catching off, and with a mace in your hotbar it only catches you above the void.
+
+**Bow aim marker** shows where to aim so the arrow and the target meet in the same place. A green dot means you will hit, a grey one that something blocks the path. It assumes the target keeps running the same way, so a sudden turn can still fool it.
+
+**Kill effect styles**: black hole, lightning, ice, supernova and random, next to the cherry blossom.
+
 ### Shake Client 1.26.0: new kill effect
 **Detection.** PvP servers can heal or teleport the loser in the same instant, so the game never saw them at 0 HP and the effect didn't fire. A kill now also counts when the server mentions it in chat, the action bar or a title ("you defeated X", "X was killed by you", "You killed X"), shows only the death animation, or a wounded opponent suddenly vanishes. Bow, spear and explosion hits count too. One kill gives one effect, and the streak resets when you die.
 
@@ -352,7 +375,7 @@ The **Show effect** button in the module settings plays it without a kill.
 ### Shake Client 1.25.0: Freelook
 **Freelook** ("Render", no default key): the camera orbits your character while it keeps looking where it was. WASD works relative to the character, so you can run forward and look behind. Aim and hits stay with the character too, and the server sees no rotation. Turning it off brings back the previous view.
 
-The **Key** setting: *both* (a short click turns it on for good, holding works until you let go), *hold* or *click*. Aim assist and Bridge assist don't work while the camera orbits.
+The **Key** setting: *both* (a short click turns it on for good, holding works until you let go), *hold* or *click*. Since 1.27.1 aim assist and Bridge assist also work while the camera orbits.
 
 ### Shake Client 1.24.0: triggerbot for 1.8 PvP
 The triggerbot now has a **Mode** setting:
@@ -379,8 +402,8 @@ The game connects to the server through a **SOCKS5** proxy, so the server sees t
 ## Building and tests
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.26.0.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.26.0.jar
+./gradlew build                                  # build/libs/pvptricks-1.27.1.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.27.1.jar
 ```
 
 **The minimal version** (`-Pminimal`) is the same mod without the cosmic sky, the cosmic ClickGUI background and the cosmic main menu (their settings are gone too). ESP skips whatever is off screen, and the pearl path, the jump check, the watermark and the HUD panels are computed less often than every frame. All other features and the config are shared. Keep only one of the two files in `mods`. In this variant files from `src/minimal` replace the files at the same path in `src/main`, so a change to such a file has to be made in both places.

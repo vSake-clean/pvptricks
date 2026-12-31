@@ -37,8 +37,7 @@ public abstract class MouseMixin {
 	/** Raz na klatkę, zaraz po tym, jak gra obróciła kamerę ruchem myszy. */
 	@Inject(method = "handleAccumulatedMovement", at = @At("TAIL"))
 	private void pvptricks$aim(CallbackInfo ci) {
-		// Freelook: nic nie obraca gracza, póki kamera krąży wokół niego.
-		if (Freelook.active()) return;
+		// Przy freelooku też: obraca się postać, a kamera krąży dalej tak, jak prowadzi ją mysz.
 		if (!Freecam.active()) AimAssist.frame(minecraft, pvptricks$movedX, pvptricks$movedY);
 		pl.vsake.pvptricks.BridgeAssist.frame(minecraft);
 	}

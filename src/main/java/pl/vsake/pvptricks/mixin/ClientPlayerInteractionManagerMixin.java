@@ -47,6 +47,7 @@ public abstract class ClientPlayerInteractionManagerMixin {
 		pl.vsake.pvptricks.HitFx.onAttack(target);
 		pl.vsake.pvptricks.ComboCounter.onAttack(target);
 		pl.vsake.pvptricks.KillFx.onAttack(target);
+		pl.vsake.pvptricks.TargetHud.onFight(target);
 		pl.vsake.pvptricks.WebTrap.onAttack(target);
 	}
 

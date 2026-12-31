@@ -7,7 +7,8 @@ import net.minecraft.util.Mth;
 
 /**
  * Freelook: kamera krąży wokół gracza, a on dalej patrzy i biegnie w swoją stronę (WASD działa
- * względem niego, nie kamery). Mysz obraca tylko kamerę, więc serwer nie widzi żadnego obrotu.
+ * względem niego, nie kamery). Mysz obraca tylko kamerę, więc serwer nie widzi jej ruchu.
+ * Postać obracają wtedy tylko moduły, które celują same (wsparcie celowania, Bridge assist).
  */
 public final class Freelook {
 	/** Krótsze wciśnięcie to kliknięcie, dłuższe to przytrzymanie. */

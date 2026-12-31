@@ -305,7 +305,11 @@ Wszystkie nowe moduły startują wyłączone i bez klawisza.
 - **Auto refill** („Automaty”): dokłada na hotbar perły, wind charge i złote jabłka z plecaka, bez otwierania ekwipunku.
 - **Auto gapple** („Automaty”): poniżej progu HP je zwykłe jabłko, przy bardzo niskim enchantowane. Czeka najwyżej pół sekundy na twój naładowany hit.
 - **Mace alarm** („Mace”): strzałka, dźwięk, czas do uderzenia i szacowane obrażenia, gdy ktoś z mace jest nad tobą.
-- **Kill effect** („Render”): kwiat wiśni, płatki i napis (np. „Nick ✿ x3”) po zabiciu gracza. Od 1.26.0 poznaje zabójstwa także po wiadomościach serwera.
+- **Kill effect** („Render”): efekt i napis (np. „Nick ✿ x3”) po zabiciu gracza. Style: kwiat wiśni, czarna dziura, piorun, lód, supernowa albo losowy. Od 1.26.0 poznaje zabójstwa także po wiadomościach serwera.
+- **Auto armor**: zakłada najlepszą zbroję z ekwipunku i wymienia prawie zepsute części.
+- **Clutch blokami**: łapie cię blokiem, gdy spadasz z mostu albo w pustkę, i kładzie coś miękkiego przed lądowaniem.
+- **Celownik łuku**: kropka w miejscu, w które trzeba wycelować, żeby trafić biegnącego gracza.
+- **Wytrzymałość zbroi**, **Panel przeciwnika**, **Cooldowny** („HUD”): trzy panele do PvP.
 
 **Komendy na czacie** (prefiks `;`):
 
@@ -342,6 +346,25 @@ Wiadomość zaczynająca się od prefiksu nie idzie sama na serwer, także `;)`:
 
 **Zajęty klawisz**: menu ostrzega, czyj jest, a ustawia go dopiero po drugim wciśnięciu. Klawisz wspólny dla dwóch bindów jest w ustawieniach modułu na czerwono.
 
+### Shake Client 1.27.1: celowanie przy Freelooku
+Wsparcie celowania i Bridge assist działają teraz także przy włączonym Freelooku. Obracają postać, a kamera krąży dalej tak, jak prowadzi ją mysz. Cel jest wybierany według tego, gdzie patrzy postać, nie kamera, więc możesz obejrzeć się za siebie i postać się nie odwróci. WASD działa względem postaci, więc razem z nią zmienia się kierunek biegu.
+
+### Shake Client 1.27.0: HUD-y do PvP, auto armor, clutch i celownik łuku
+Wszystko jest domyślnie wyłączone i bez klawiszy.
+
+**Trzy panele HUD** (przesuwasz i skalujesz je w „Ustaw HUD”):
+- *Wytrzymałość zbroi*: ile zostało każdej części, w procentach albo punktach, pionowo lub w rzędzie. Poniżej progu część miga, a raz słychać dźwięk.
+- *Panel przeciwnika*: HP, zbroja, przedmioty w rękach, odległość, różnica HP i licznik zużytych totemów.
+- *Cooldowny*: ile sekund do następnej perły, wind chargu, tarczy itd.
+
+**Auto armor** zakłada najlepszą zbroję z ekwipunku bez otwierania go, po jednej części. Elytry i rzeczy z klątwą uwiązania nie rusza. Gdy serwer trzy razy z rzędu cofnie zmianę, robi 10 sekund przerwy.
+
+**Clutch blokami** ma dwie części. *Blok pod nogi* przewiduje tor lotu i dostawia blok (albo kilka) od najbliższej ściany. *Miękkie lądowanie* kładzie slime, sypki śnieg, siano, miód, pnącza albo pajęczynę tuż nad ziemią, także w Netherze. Shift wyłącza łapanie, a z mace na hotbarze mod łapie tylko nad pustką.
+
+**Celownik łuku** pokazuje, gdzie wycelować, żeby strzała i cel spotkały się w tym samym miejscu. Zielona kropka znaczy, że trafisz, szara, że coś zasłania tor. Zakłada, że cel biegnie dalej tak samo, więc nagły skręt nadal może cię wykiwać.
+
+**Style kill effectu**: czarna dziura, piorun, lód, supernowa i losowy, obok kwiatu wiśni.
+
 ### Shake Client 1.26.0: nowy kill effect
 **Wykrywanie.** Serwery PvP potrafią uleczyć albo przenieść pokonanego w tej samej chwili, więc gra nigdy nie widziała u niego 0 HP i efekt się nie odpalał. Teraz zabójstwo liczy się też, gdy serwer napisze o nim na czacie, pasku akcji albo w tytule („ty pokonał X”, „X został zabity przez ty”, „You killed X”), pokaże samą animację śmierci albo ranny przeciwnik nagle zniknie. Trafienia z łuku, spear i wybuchów też są zaliczane. Jedno zabójstwo daje jeden efekt, a seria zeruje się po twojej śmierci.
 
@@ -352,7 +375,7 @@ Przycisk **Pokaż efekt** w ustawieniach modułu odpala go bez zabijania.
 ### Shake Client 1.25.0: Freelook
 **Freelook** („Render”, bez domyślnego klawisza): kamera krąży wokół twojej postaci, a ona dalej patrzy tam, gdzie patrzyła. WASD działa względem postaci, więc możesz biec do przodu i oglądać się za siebie. Celowanie i ciosy też zostają przy postaci, a serwer nie widzi żadnego obrotu. Po wyłączeniu wraca poprzedni widok.
 
-Ustawienie **Klawisz**: *oba* (krótkie kliknięcie włącza na stałe, przytrzymanie działa do puszczenia), *trzymaj* albo *kliknij*. Wsparcie celowania i Bridge assist nie działają, póki kamera krąży.
+Ustawienie **Klawisz**: *oba* (krótkie kliknięcie włącza na stałe, przytrzymanie działa do puszczenia), *trzymaj* albo *kliknij*. Od 1.27.1 wsparcie celowania i Bridge assist działają także wtedy, gdy kamera krąży.
 
 ### Shake Client 1.24.0: triggerbot do PvP 1.8
 Triggerbot ma teraz ustawienie **Tryb**:
@@ -379,8 +402,8 @@ Gra łączy się z serwerem przez proxy **SOCKS5**, więc serwer widzi IP proxy 
 ## Budowanie i testy
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.26.0.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.26.0.jar
+./gradlew build                                  # build/libs/pvptricks-1.27.1.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.27.1.jar
 ```
 
 **Wersja minimalistyczna** (`-Pminimal`) to ten sam mod bez kosmicznego nieba, kosmicznego tła ClickGUI i kosmicznego menu głównego (nie ma ich też w ustawieniach). ESP nie rysuje tego, co poza ekranem, a tor perły, „Czy doskoczę”, watermark i panele HUD liczą się rzadziej niż co klatkę. Wszystkie pozostałe funkcje i config są wspólne. W `mods` trzymaj tylko jeden z tych dwóch plików. Pliki z `src/minimal` zastępują w tym wariancie pliki o tej samej ścieżce z `src/main`, więc zmianę w takim pliku trzeba zrobić w obu miejscach.

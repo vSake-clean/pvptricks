@@ -1,7 +1,7 @@
 // Podgląd kill effectu bez gry: kompiluje assets/pvptricks/shaders/core/kill_bloom.* na Mesa (llvmpipe pod Xvfb)
 // i zapisuje PNG z klatkami efektu nad ziemią z bloków. Include'y gry bierze z jara Minecrafta.
 //   javac -d out -cp "$CP" tools/KillPreview.java src/main/java/pl/vsake/pvptricks/KillMesh.java
-//   xvfb-run -a java -cp "out:$CP" KillPreview MC.jar <katalog shaderów> plik.png <dzień 0/1> <odległość> <płatki> t1,t2,...
+//   xvfb-run -a java -cp "out:$CP" KillPreview MC.jar <katalog shaderów> plik.png <dzień 0/1> <odległość> <płatki> t1,t2,... [styl 0-4]
 // CP: LWJGL 3.3.3 (lwjgl, glfw, opengl, stb + natives-linux) i JOML.
 import static org.lwjgl.opengl.GL33.*;
 
@@ -63,6 +63,7 @@ public class KillPreview {
 		float day = Float.parseFloat(a[3]), distance = Float.parseFloat(a[4]);
 		int petals = Integer.parseInt(a[5]);
 		String[] times = a[6].split(",");
+		float style = a.length > 7 ? Float.parseFloat(a[7]) : 0;
 		int cols = Math.min(4, times.length), rows = (times.length + cols - 1) / cols;
 		GLFW.glfwInit();
 		GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, 0);
@@ -143,7 +144,7 @@ public class KillPreview {
 			glBindBuffer(GL_UNIFORM_BUFFER, projection);
 			glBufferSubData(GL_UNIFORM_BUFFER, 0, proj.get(new float[16]));
 			glBindBuffer(GL_UNIFORM_BUFFER, info);
-			glBufferSubData(GL_UNIFORM_BUFFER, 0, new float[] {0, 1 - eyeY, -distance, Float.parseFloat(times[i]), -1f, 3.4f, 0.37f, 0});
+			glBufferSubData(GL_UNIFORM_BUFFER, 0, new float[] {0, 1 - eyeY, -distance, Float.parseFloat(times[i]), -1f, 3.4f, 0.37f, style});
 			glBindVertexArray(fv);
 			glFinish();
 			long t = System.nanoTime();

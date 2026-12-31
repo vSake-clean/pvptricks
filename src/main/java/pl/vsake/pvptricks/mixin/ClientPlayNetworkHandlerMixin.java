@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pl.vsake.pvptricks.BedPearl;
 import pl.vsake.pvptricks.KillFx;
+import pl.vsake.pvptricks.TargetHud;
 import pl.vsake.pvptricks.PearlFollow;
 import pl.vsake.pvptricks.PvpTricksMod;
 
@@ -71,10 +72,16 @@ public abstract class ClientPlayNetworkHandlerMixin {
 		}
 	}
 
-	/** 3 to animacja śmierci. */
+	/** 3 to animacja śmierci, 35 zużyty totem. */
 	@Inject(method = "handleEntityEvent", at = @At("RETURN"))
 	private void pvptricks$died(ClientboundEntityEventPacket packet, CallbackInfo ci) {
-		if (packet.getEventId() == 3 && level != null) KillFx.onDying(packet.getEntity(level));
+		if (level == null) return;
+		if (packet.getEventId() == 3) {
+			KillFx.onDying(packet.getEntity(level));
+			TargetHud.onDeath(packet.getEntity(level));
+		} else if (packet.getEventId() == 35) {
+			TargetHud.onTotem(packet.getEntity(level));
+		}
 	}
 
 	/** Serwer potrafi w jednym ticku pokazać 0 HP i od razu uleczyć gracza, więc nie można czekać na koniec ticka. */

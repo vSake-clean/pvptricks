@@ -33,9 +33,7 @@ final class Placing {
 		for (Direction d : Direction.values()) {
 			BlockPos neighbor = target.relative(d);
 			BlockState state = world.getBlockState(neighbor);
-			// Pełny blok bez własnego menu: kliknięcie w skrzynię otworzyłoby skrzynię.
-			if (state.canBeReplaced() || !state.isCollisionShapeFullBlock(world, neighbor) || state.hasBlockEntity()
-					|| state.is(Blocks.RESPAWN_ANCHOR) || state.getMenuProvider(world, neighbor) != null) continue;
+			if (!holds(world, neighbor, state)) continue;
 			BlockHitResult hit = face(neighbor, d.getOpposite());
 			double dist = hit.getLocation().distanceToSqr(eye);
 			if (dist < bestD && visible(world, p, hit)) {
@@ -44,6 +42,12 @@ final class Placing {
 			}
 		}
 		return best;
+	}
+
+	/** Pełny blok bez własnego menu: kliknięcie w skrzynię otworzyłoby skrzynię. */
+	static boolean holds(ClientLevel world, BlockPos pos, BlockState state) {
+		return !state.canBeReplaced() && state.isCollisionShapeFullBlock(world, pos) && !state.hasBlockEntity()
+				&& !state.is(Blocks.RESPAWN_ANCHOR) && state.getMenuProvider(world, pos) == null;
 	}
 
 	static BlockHitResult face(BlockPos pos, Direction face) {

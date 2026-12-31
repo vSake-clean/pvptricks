@@ -157,6 +157,27 @@ public class Config {
 	}
 
 	/** Napis kill effectu. */
+	public enum KillStyle {
+		SAKURA, BLACKHOLE, LIGHTNING, ICE, SUPERNOVA, RANDOM;
+
+		public Component label() {
+			return Component.translatable("pvptricks.killfx.style." + name().toLowerCase(Locale.ROOT));
+		}
+
+		/** Numer stylu w kill_bloom.vsh; losowy styl losuje się przy każdym zabójstwie. */
+		int shader(int random) {
+			return this == RANDOM ? Math.floorMod(random, RANDOM.ordinal()) : ordinal();
+		}
+	}
+
+	public enum ArmorHudMode {
+		PERCENT, POINTS;
+
+		public Component label() {
+			return Component.translatable("pvptricks.armorhud.mode." + name().toLowerCase(Locale.ROOT));
+		}
+	}
+
 	public enum KillText {
 		NICK, SKILL, RANDOM, NONE;
 
@@ -322,6 +343,18 @@ public class Config {
 	// MLG: wiadro wody pod nogi tuż przed lądowaniem
 	public boolean mlg = false;
 	public boolean mlgShow = true;
+
+	// Clutch blokami
+	public boolean blockClutch = false;
+	/** Dostawia blok pod nogi w locie. */
+	public boolean clutchCatch = true;
+	/** Kładzie slime, siano itp. tuż nad ziemią. */
+	public boolean clutchSoft = true;
+	/** Od tylu kratek upadku łapie (w pustkę zawsze). */
+	public int clutchMinFall = 6;
+	public boolean clutchShow = true;
+	/** Mówi serwerowi, że patrzysz na stawiany blok (bez tego anticheaty cofają stawianie). */
+	public boolean clutchRotate = true;
 
 	// Double tap: miecz + mace w jednym ticku (dwa totemy)
 	public boolean doubleTap = false;
@@ -557,6 +590,17 @@ public class Config {
 	public boolean refillWind = true;
 	public boolean refillGapples = true;
 
+	// Auto armor
+	public boolean autoArmor = false;
+	public int autoArmorDelay = 3;
+	public boolean autoArmorKeepElytra = true;
+	/** Część z tyloma procentami wytrzymałości (lub mniej) zamienia na zdrowszą; 0 wyłącza. */
+	public int autoArmorDurability = 5;
+
+	// Celownik łuku
+	public boolean bowAim = false;
+	public boolean bowAimPath = false;
+
 	// Auto gapple
 	public boolean autoGapple = false;
 	public int autoGappleHealth = 10;
@@ -572,6 +616,7 @@ public class Config {
 	// Kill effect
 	public boolean killFx = false;
 	public KillText killFxText = KillText.NICK;
+	public KillStyle killFxStyle = KillStyle.SAKURA;
 	public int killFxPetals = 80;
 	public boolean killFxSound = true;
 
@@ -620,6 +665,15 @@ public class Config {
 	public boolean inventoryHud = false;
 	public boolean inventoryHudGrid = true;
 	public boolean inventoryHudSummary = true;
+	public boolean armorHud = false;
+	public ArmorHudMode armorHudMode = ArmorHudMode.PERCENT;
+	/** Obok siebie zamiast jedna pod drugą. */
+	public boolean armorHudFlat = false;
+	public boolean armorHudHands = true;
+	/** Ostrzega, gdy części zbroi zostanie tyle procent; 0 wyłącza. */
+	public int armorHudWarn = 15;
+	public boolean targetHud = false;
+	public boolean cooldownHud = false;
 	public boolean coordsHud = false;
 	public boolean coordsHudNether = true;
 	public java.util.Map<String, HudPos> hudElements = new java.util.HashMap<>();
@@ -783,6 +837,12 @@ public class Config {
 		autoGappleHealth = Math.clamp(autoGappleHealth, 1, 19);
 		autoGappleNotch = Math.clamp(autoGappleNotch, 0, 19);
 		if (killFxText == null) killFxText = KillText.NICK;
+		if (killFxStyle == null) killFxStyle = KillStyle.SAKURA;
+		clutchMinFall = Math.clamp(clutchMinFall, 4, 30);
+		autoArmorDelay = Math.clamp(autoArmorDelay, 0, 20);
+		autoArmorDurability = Math.clamp(autoArmorDurability, 0, 50);
+		if (armorHudMode == null) armorHudMode = ArmorHudMode.PERCENT;
+		armorHudWarn = Math.clamp(armorHudWarn, 0, 50);
 		killFxPetals = Math.clamp(killFxPetals, 10, 300);
 		if (chatLogFolder == null) chatLogFolder = "";
 		if (profileServers == null) profileServers = new java.util.HashMap<>();

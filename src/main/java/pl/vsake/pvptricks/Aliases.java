@@ -74,7 +74,7 @@ public final class Aliases {
 		add("name.zoom", "zoom", "zoomify", "ok zoom", "przyblizenie", "lupa");
 		add("name.keystrokes", "keystrokes", "keys hud", "klawisze", "wasd");
 		add("name.potions", "potion hud", "effects", "potions", "mikstury");
-		add("name.inventory", "inventory hud", "armor hud", "eq", "plecak");
+		add("name.inventory", "inventory hud", "eq", "plecak");
 		add("name.coords", "coords", "coordinates", "xyz", "kordy", "koordy");
 		add("name.combo", "combo counter", "combo");
 		add("name.proxy", "proxy", "socks5", "vpn", "ip");
@@ -87,6 +87,12 @@ public final class Aliases {
 		add("name.gapple", "gapple", "auto gapple", "auto gap", "auto eat", "golden apple", "jablko", "zlote jablko");
 		add("name.macealarm", "mace alarm", "mace alert", "mace warning", "mace warn");
 		add("name.killfx", "kill effect", "kill effects", "kill fx", "sakura", "death effect", "kill");
+		add("name.autoarmor", "auto armor", "auto armour", "autozbroja", "auto zbroja", "best armor", "zbroja");
+		add("name.clutch", "clutch", "block clutch", "auto clutch", "anti void", "antivoid", "no fall", "nofall", "bridge save", "ratunek");
+		add("name.bowaim", "bow aim", "bow aimbot", "bow assist", "luk", "celownik luku", "arrow lead", "crossbow aim", "kusza");
+		add("name.armorhud", "armor hud", "armour hud", "armor status", "durability", "wytrzymalosc", "wytrzymalosc zbroi", "zbroja hud");
+		add("name.targethud", "target hud", "targethud", "enemy hud", "przeciwnik", "totem counter", "totem pops", "licznik totemow");
+		add("name.cooldowns", "cooldown hud", "cooldowns", "cooldown", "pearl cooldown", "cd", "odliczanie");
 		add("name.chatlog", "chat log", "chat logger", "log chat", "save chat", "log czatu", "zapisz czat", "zapisywanie czatu", "historia czatu", "czat", "chat");
 		// Ustawienia, do komendy ";set".
 		add("gapple.health", "hp", "zycie");

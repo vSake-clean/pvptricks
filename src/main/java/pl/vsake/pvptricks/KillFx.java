@@ -231,7 +231,7 @@ public final class KillFx {
 
 	private static void celebrate(ClientLevel world, String name, Vec3 pos, int count) {
 		Config cfg = PvpTricksMod.config;
-		KillBloom.spawn(pos.add(0, 1, 0), floorBelow(world, pos), cfg.killFxPetals);
+		KillBloom.spawn(pos.add(0, 1, 0), floorBelow(world, pos), cfg.killFxPetals, cfg.killFxStyle.shader(RANDOM.nextInt(1 << 16)));
 		String text = switch (cfg.killFxText) {
 			case NICK -> (name == null ? "" : name + " ") + "✿ x" + count;
 			case SKILL -> LINES[1];

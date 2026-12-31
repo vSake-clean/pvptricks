@@ -32,7 +32,8 @@ public class PvpTricksMod implements ClientModInitializer {
 
 	private enum Toggle { TICK, SHIELD, CART, CRIT, AXE, STUN, MLG, DTAP, AIM, AUTOMACE, EDGE, JUMPCHECK, ESP,
 		AUTOSPRINT, SCAFFOLD, STORAGEESP, ITEMESP, ANTIMISS, FULLBRIGHT, BLOCKESP, AUTOTOTEM, NORENDER,
-		TRIGGERBOT, PEARLFOLLOW, AUTOCRYSTAL, ANTIWEB, AUTOSHIELD, REFILL, GAPPLE, MACEALARM, KILLFX, CHATLOG }
+		TRIGGERBOT, PEARLFOLLOW, AUTOCRYSTAL, ANTIWEB, AUTOSHIELD, REFILL, GAPPLE, MACEALARM, KILLFX, CHATLOG,
+		AUTOARMOR, CLUTCH, BOWAIM }
 
 	@Override
 	public void onInitializeClient() {
@@ -97,11 +98,15 @@ public class PvpTricksMod implements ClientModInitializer {
 		KeyMapping maceAlarmKey = key("mace_alarm", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping killFxKey = key("kill_fx", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping chatLogKey = key("chat_log", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping autoArmorKey = key("auto_armor", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping clutchKey = key("clutch", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping bowAimKey = key("bow_aim", InputConstants.UNKNOWN.getValue(), category);
 		Zoom.init(zoomKey);
 		Freelook.init(freelookKey);
 		KillBloom.init();
 		// Rejestracja elementów HUD (kolejność = kolejność rysowania).
-		List.of(Watermark.INSTANCE, CoordsHud.INSTANCE, Keystrokes.INSTANCE, PotionHud.INSTANCE, InventoryHud.INSTANCE, ComboCounter.INSTANCE);
+		List.of(Watermark.INSTANCE, CoordsHud.INSTANCE, Keystrokes.INSTANCE, PotionHud.INSTANCE, InventoryHud.INSTANCE, ComboCounter.INSTANCE,
+				ArmorHud.INSTANCE, TargetHud.INSTANCE, CooldownHud.INSTANCE);
 
 		HudPanels.bind(guiKey, "pvptricks.bind.gui", () -> false);
 		HudPanels.bind(kbKey, "pvptricks.name.kb", () -> config.kbAlways || kbArmed);
@@ -157,6 +162,9 @@ public class PvpTricksMod implements ClientModInitializer {
 		HudPanels.bind(maceAlarmKey, "pvptricks.name.macealarm", () -> config.maceAlarm);
 		HudPanels.bind(killFxKey, "pvptricks.name.killfx", () -> config.killFx);
 		HudPanels.bind(chatLogKey, "pvptricks.name.chatlog", () -> config.chatLog);
+		HudPanels.bind(autoArmorKey, "pvptricks.name.autoarmor", () -> config.autoArmor);
+		HudPanels.bind(clutchKey, "pvptricks.name.clutch", () -> config.blockClutch);
+		HudPanels.bind(bowAimKey, "pvptricks.name.bowaim", () -> config.bowAim);
 
 		ClientTickEvents.START_CLIENT_TICK.register(client -> {
 			Easy360.startTick(client);
@@ -207,6 +215,12 @@ public class PvpTricksMod implements ClientModInitializer {
 				AutoCrystal.reset();
 				AnchorBomb.reset();
 				KillFx.reset();
+				AutoArmor.reset();
+				BlockClutch.reset();
+				BowAim.reset();
+				ArmorHud.reset();
+				TargetHud.reset();
+				CooldownHud.reset();
 			} else {
 				while (guiKey.consumeClick()) client.gui.setScreen(new ClickGuiScreen(client.gui.screen()));
 				while (kbKey.consumeClick()) onTechniqueKey(client, Technique.KB);
@@ -248,6 +262,9 @@ public class PvpTricksMod implements ClientModInitializer {
 				while (maceAlarmKey.consumeClick()) onToggleKey(client, Toggle.MACEALARM);
 				while (killFxKey.consumeClick()) onToggleKey(client, Toggle.KILLFX);
 				while (chatLogKey.consumeClick()) onToggleKey(client, Toggle.CHATLOG);
+				while (autoArmorKey.consumeClick()) onToggleKey(client, Toggle.AUTOARMOR);
+				while (clutchKey.consumeClick()) onToggleKey(client, Toggle.CLUTCH);
+				while (bowAimKey.consumeClick()) onToggleKey(client, Toggle.BOWAIM);
 				while (webKey.consumeClick()) WebTrap.key(client);
 				while (anchorKey.consumeClick()) AnchorBomb.start(client);
 				// Najpierw obrona: tarcza i jabłko trzymają używanie, więc reszta wtedy czeka.
@@ -256,6 +273,7 @@ public class PvpTricksMod implements ClientModInitializer {
 				AutoShield.tick(client);
 				AutoGapple.tick(client);
 				AutoRefill.tick(client);
+				AutoArmor.tick(client);
 				AntiWeb.tick(client);
 				WebTrap.tick(client);
 				AnchorBomb.tick(client);
@@ -269,6 +287,10 @@ public class PvpTricksMod implements ClientModInitializer {
 				BlockEsp.tick(client);
 				HitFx.tick(client);
 				ComboCounter.tick(client);
+				ArmorHud.tick(client);
+				TargetHud.tick(client);
+				CooldownHud.tick(client);
+				BowAim.tick(client);
 				AutoTotem.tick(client);
 				AutoPearl.tick(client);
 				Scaffold.endTick(client);
@@ -282,6 +304,7 @@ public class PvpTricksMod implements ClientModInitializer {
 				AirStrike.tick(client);
 				AutoMace.tick(client);
 				Mlg.tick(client);
+				BlockClutch.tick(client);
 				while (e360Key.consumeClick()) Easy360.start(client);
 				while (windKey.consumeClick()) Tricks.windJump(client);
 				while (pearlKey.consumeClick()) Tricks.windPearl(client);
@@ -392,6 +415,9 @@ public class PvpTricksMod implements ClientModInitializer {
 			case MACEALARM -> config.maceAlarm = !config.maceAlarm;
 			case KILLFX -> config.killFx = !config.killFx;
 			case CHATLOG -> config.chatLog = !config.chatLog;
+			case AUTOARMOR -> config.autoArmor = !config.autoArmor;
+			case CLUTCH -> config.blockClutch = !config.blockClutch;
+			case BOWAIM -> config.bowAim = !config.bowAim;
 			case PEARLFOLLOW -> config.pearlFollow = !config.pearlFollow;
 		};
 		config.save();
@@ -472,6 +498,9 @@ public class PvpTricksMod implements ClientModInitializer {
 		if (config.antiWeb) hudLine(lines, Component.translatable("pvptricks.name.antiweb"), null, 0xFFEEEEEE);
 		if (config.autoShield) hudLine(lines, Component.translatable("pvptricks.name.autoshield"), null, 0xFF5599FF);
 		if (config.autoRefill) hudLine(lines, Component.translatable("pvptricks.name.refill"), null, 0xFF55DDAA);
+		if (config.autoArmor) hudLine(lines, Component.translatable("pvptricks.name.autoarmor"), null, 0xFF9FB8D0);
+		if (config.blockClutch) hudLine(lines, Component.translatable("pvptricks.name.clutch"), null, 0xFF7FE07F);
+		if (config.bowAim) hudLine(lines, Component.translatable("pvptricks.name.bowaim"), null, 0xFFFFAA33);
 		if (config.autoGapple) hudLine(lines, Component.translatable("pvptricks.name.gapple"), null, 0xFFFFD700);
 		if (config.maceAlarm) hudLine(lines, Component.translatable("pvptricks.name.macealarm"), null, 0xFFFF7F3F);
 		if (config.killFx) hudLine(lines, Component.translatable("pvptricks.name.killfx"), null, 0xFFFF9FCF);

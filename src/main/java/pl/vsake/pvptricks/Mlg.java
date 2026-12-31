@@ -101,7 +101,7 @@ public final class Mlg {
 			return;
 		}
 		if (!world.getBlockState(water).canBeReplaced()) return;
-		if (world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, water)) return;
+		if (evaporates(world, water)) return;
 
 		// Celujemy w górną ścianę bloku, w punkt najbliższy graczowi.
 		Vec3 eye = player.getEyePosition();
@@ -120,6 +120,11 @@ public final class Mlg {
 		age = 0;
 		landedFor = 0;
 		seen = false;
+	}
+
+	/** Nether: woda od razu znika. */
+	static boolean evaporates(ClientLevel world, BlockPos pos) {
+		return world.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos);
 	}
 
 	private static void pickUp(Minecraft client, LocalPlayer player, ClientLevel world) {

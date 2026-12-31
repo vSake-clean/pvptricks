@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.system.MemoryStack;
 
 /**
- * Wygląd kill effectu: rozkwitający kwiat wiśni na ziemi, błysk, iskry i własne płatki. Wszystko liczy karta
+ * Wygląd kill effectu: kwiat wiśni z płatkami, czarna dziura, piorun, lód albo supernowa. Wszystko liczy karta
  * graficzna (shader kill_bloom) z gotowej siatki {@link KillMesh}: na klatkę idą 32 bajty i jedno rysowanie na
  * efekt, bez cząsteczek gry i ich kolizji. Bez trwającego efektu nie robi nic.
  */
@@ -42,7 +42,7 @@ public final class KillBloom {
 	private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec4().get();
 
 	/** @param floor wysokość podłogi względem środka wybuchu; -100: brak */
-	private record Burst(Vec3 center, float floor, float seed, int petals, long born) {
+	private record Burst(Vec3 center, float floor, float seed, int petals, int style, long born) {
 	}
 
 	private static final BindGroupLayout INFO = BindGroupLayout.builder().withUniform("KillInfo", UniformType.UNIFORM_BUFFER).build();
@@ -107,12 +107,15 @@ public final class KillBloom {
 		PvpTricksMod.LOGGER.warn("Kill effect bez grafiki, zostaje napis i dźwięk: {}", e.toString());
 	}
 
-	/** @param floorY wysokość podłogi w świecie albo NaN */
-	public static void spawn(Vec3 center, double floorY, int petals) {
+	/**
+	 * @param floorY wysokość podłogi w świecie albo NaN
+	 * @param style numer wyglądu w shaderze ({@link Config.KillStyle})
+	 */
+	public static void spawn(Vec3 center, double floorY, int petals, int style) {
 		if (failed) return;
 		if (BURSTS.size() >= SLOTS) BURSTS.removeFirst();
 		float floor = Double.isNaN(floorY) ? -100f : (float) (floorY - center.y);
-		BURSTS.addLast(new Burst(center, floor, ThreadLocalRandom.current().nextFloat(), Math.clamp(petals, 0, KillMesh.MAX_PETALS), System.nanoTime()));
+		BURSTS.addLast(new Burst(center, floor, ThreadLocalRandom.current().nextFloat(), Math.clamp(petals, 0, KillMesh.MAX_PETALS), style, System.nanoTime()));
 	}
 
 	public static void clear() {
@@ -138,7 +141,7 @@ public final class KillBloom {
 			try (MemoryStack stack = MemoryStack.stackPush()) {
 				Std140Builder info = Std140Builder.onStack(stack, UBO_SIZE);
 				info.putVec4((float) (b.center.x - camera.x), (float) (b.center.y - camera.y), (float) (b.center.z - camera.z), (float) ((now - b.born) / 1.0e9));
-				info.putVec4(b.floor, (float) LIFE, b.seed, 0f);
+				info.putVec4(b.floor, (float) LIFE, b.seed, b.style);
 				encoder.writeToBuffer(INFOS[slot++].slice(), info.get());
 			}
 		}
