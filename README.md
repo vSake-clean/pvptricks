@@ -315,13 +315,32 @@ Wszystkie nowe moduły startują wyłączone i bez klawisza.
 | `;bind set <klawisz> <moduł>` | ustawia klawisz; zajętego nie nadpisze |
 | `;bind del <moduł>` | usuwa klawisz |
 | `;toggle <moduł>` | włącza albo wyłącza moduł |
+| `;set <moduł> <ustawienie> <wartość>` | zmienia ustawienie, np. `;set gapple hp 8`; bez wartości pokazuje obecną |
+| `;profil zapisz/wczytaj/usun <nazwa>`, `;profil lista` | zestawy ustawień modułów |
+| `;profil serwer <nazwa>` | profil wczytywany sam na tym serwerze (`off` wyłącza) |
 | `;friend add/del <nick>`, `;friend list` | przyjaciele |
 | `;prefix <znak>` | zmienia prefiks |
 | `;help` | lista komend |
 
-Wiadomość zaczynająca się od prefiksu nigdy nie idzie na serwer, także `;)`. Klawisze: `x`, `f7`, `rshift`, `mysz4`, `num5`, `[`.
+Wiadomość zaczynająca się od prefiksu nie idzie sama na serwer, także `;)`: nieznaną wysyła dopiero przycisk **[wyślij]** (od 1.23.0). Klawisze: `x`, `f7`, `rshift`, `mysz4`, `num5`, `[`.
 
 **Inne nazwy modułów**: wyszukiwarka w menu i komendy znają też nazwy potoczne i angielskie, np. „Skok z krawędzi” to też `parkour`, `parcour`, `auto parkour` i `edge jump`, a „Wsparcie celowania” to `aim`, `auto aim` i `aimbot`. Polskie znaki, spacje i wielkość liter nie mają znaczenia.
+
+### Shake Client 1.22.0-1.23.0: zapis czatu, podpowiedzi komend i profile
+**Zapis czatu** (panel klienta, startuje wyłączony i bez klawisza) zapisuje do plików txt wszystko, co pojawia się na czacie, z datą i godziną. Włączasz raz: działa też po ponownym uruchomieniu gry, aż go wyłączysz.
+
+- Każdy pobyt na serwerze to osobny plik, np. `play.serwer.pl-31-12-2026-1.46-31-12-2026-2.44.txt` (serwer, początek, koniec). Przejście między trybami w sieci serwerów go nie dzieli. Godzina końca przesuwa się w trakcie gry, więc zgadza się też po crashu.
+- **Folder** ustawiasz w module, w „Folder: ...”: sama nazwa to folder w folderze gry, działa też pełna ścieżka i `~/czat`. Bez ustawienia jest to `chat` w folderze gry.
+- Kody kolorów są usuwane, a dalsze linie jednej wiadomości wcięte. Gdy nie da się pisać, mod powie o tym na czacie. Stare pliki same się nie kasują.
+- W plikach są też prywatne wiadomości, więc uważaj, komu je wysyłasz.
+
+**Podpowiedzi po `;`**: lista jak po `/`, z komendami, modułami (także po innych nazwach), wolnymi klawiszami, ustawieniami, nickami i profilami. Tab uzupełnia, strzałki wybierają, Esc chowa. Enter wybiera podpowiedź, a gotową komendę wykonuje.
+
+**Literówki**: `;toggle crystl` odpowie „Chodziło o [Auto crystal]?” i wystarczy kliknąć. Przy nieznanej komendzie, np. `;3`, jest przycisk **[wyślij]**, który wysyła ją jako zwykłą wiadomość. Czat zostaje wtedy otwarty.
+
+**Profile** to ustawienia wszystkich modułów (pliki w `config/pvptricks-profiles`). Nie ma w nich wyglądu menu i HUD, przyjaciół, zapisu czatu ani klawiszy. Po wyjściu z serwera z przypisanym profilem ustawienia zostają takie, jak w nim.
+
+**Zajęty klawisz**: menu ostrzega, czyj jest, a ustawia go dopiero po drugim wciśnięciu. Klawisz wspólny dla dwóch bindów jest w ustawieniach modułu na czerwono.
 
 ### Proxy: serwer nie widzi twojego IP
 Gra łączy się z serwerem przez proxy **SOCKS5**, więc serwer widzi IP proxy zamiast twojego. Przycisk **Proxy** jest w rogu listy serwerów, a w ClickGUI w panelu klienta. Wpisz adres `host:port`, login i hasło (jeśli są), kliknij **Sprawdź proxy** i włącz. Można też wkleić całość naraz: `host:port:login:hasło` albo `socks5://login:hasło@host:port`. Proxy trzeba mieć własne, mod żadnego nie daje.
@@ -336,8 +355,8 @@ Gra łączy się z serwerem przez proxy **SOCKS5**, więc serwer widzi IP proxy 
 ## Budowanie i testy
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.21.0.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.21.0.jar
+./gradlew build                                  # build/libs/pvptricks-1.23.0.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.23.0.jar
 ```
 
 **Wersja minimalistyczna** (`-Pminimal`) to ten sam mod bez kosmicznego nieba, kosmicznego tła ClickGUI i kosmicznego menu głównego (nie ma ich też w ustawieniach). ESP nie rysuje tego, co poza ekranem, a tor perły, „Czy doskoczę”, watermark i panele HUD liczą się rzadziej niż co klatkę. Wszystkie pozostałe funkcje i config są wspólne. W `mods` trzymaj tylko jeden z tych dwóch plików. Pliki z `src/minimal` zastępują w tym wariancie pliki o tej samej ścieżce z `src/main`, więc zmianę w takim pliku trzeba zrobić w obu miejscach.

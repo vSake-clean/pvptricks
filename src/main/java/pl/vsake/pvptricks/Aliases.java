@@ -1,10 +1,12 @@
 package pl.vsake.pvptricks;
 
 import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Inne nazwy modułów (angielskie, potoczne, z innych klientów) dla wyszukiwarki ClickGUI i komend.
@@ -84,6 +86,10 @@ public final class Aliases {
 		add("name.gapple", "gapple", "auto gapple", "auto gap", "auto eat", "golden apple", "jablko", "zlote jablko");
 		add("name.macealarm", "mace alarm", "mace alert", "mace warning", "mace warn");
 		add("name.killfx", "kill effect", "kill effects", "kill fx", "sakura", "death effect", "kill");
+		add("name.chatlog", "chat log", "chat logger", "log chat", "save chat", "log czatu", "zapisz czat", "zapisywanie czatu", "historia czatu", "czat", "chat");
+		// Ustawienia, do komendy ";set".
+		add("gapple.health", "hp", "zycie");
+		add("gapple.notch", "notch hp", "enchanted hp");
 		add("gui.module", "click gui", "clickgui", "gui", "menu", "theme", "motyw");
 		add("gui.watermark", "watermark", "logo");
 		add("hud.header", "hud", "status", "module list", "array list", "arraylist");
@@ -104,6 +110,47 @@ public final class Aliases {
 			if (Character.isLetterOrDigit(c)) out.append(c);
 		}
 		return out.toString();
+	}
+
+	/** Nazwa i wszystkie aliasy. */
+	static List<String> names(String nameKey, String shownName) {
+		List<String> names = new ArrayList<>(of(nameKey));
+		names.add(shownName);
+		return names;
+	}
+
+	/** Pozycje najbliższe tekstowi z literówką; pusta lista, gdy żadna nie jest dość podobna. */
+	static <T> List<T> closest(String typed, List<T> from, Function<T, List<String>> names) {
+		String folded = fold(typed);
+		int best = folded.length() < 3 ? 0 : folded.length() < 6 ? 1 : 2;
+		List<T> found = new ArrayList<>();
+		if (best == 0) return found;
+		for (T item : from) {
+			int d = Integer.MAX_VALUE;
+			for (String name : names.apply(item)) d = Math.min(d, distance(folded, fold(name)));
+			if (d > best) continue;
+			if (d < best) found.clear();
+			best = d;
+			found.add(item);
+		}
+		return found;
+	}
+
+	/** Ile liter trzeba dodać, usunąć, zmienić albo zamienić miejscami z sąsiednią. */
+	static int distance(String a, String b) {
+		int[][] d = new int[a.length() + 1][b.length() + 1];
+		for (int i = 0; i <= a.length(); i++) d[i][0] = i;
+		for (int j = 0; j <= b.length(); j++) d[0][j] = j;
+		for (int i = 1; i <= a.length(); i++) {
+			for (int j = 1; j <= b.length(); j++) {
+				int same = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+				d[i][j] = Math.min(Math.min(d[i - 1][j], d[i][j - 1]) + 1, d[i - 1][j - 1] + same);
+				if (i > 1 && j > 1 && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1)) {
+					d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+				}
+			}
+		}
+		return d[a.length()][b.length()];
 	}
 
 	/** @param folded szukany tekst po {@link #fold} */

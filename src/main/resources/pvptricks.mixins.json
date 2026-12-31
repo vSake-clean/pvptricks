@@ -5,8 +5,11 @@
 	"client": [
 		"AuthlibClientMixin",
 		"CameraMixin",
+		"ChatComponentMixin",
+		"ChatScreenMixin",
 		"ClientPlayNetworkHandlerMixin",
 		"ClientPlayerInteractionManagerMixin",
+		"CommandSuggestionsMixin",
 		"ConnectionAccessor",
 		"ConnectionMixin",
 		"EntityRendererMixin",

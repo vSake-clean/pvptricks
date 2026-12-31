@@ -44,6 +44,8 @@ public class ClickGuiScreen extends Screen {
 	private static final int TEXT_OFF = 0xFFA9A9B8;
 	private static final int DIM = 0xFF74747F;
 	private static final int TRACK = 0xFF33333D;
+	/** Klawisz zajęty też przez inny bind. */
+	private static final int WARN = 0xFFFF5555;
 
 	private final Screen parent;
 	private final Config cfg = PvpTricksMod.config;
@@ -63,6 +65,9 @@ public class ClickGuiScreen extends Screen {
 	private Hit slider;
 	/** Klawisz czekający na nowy bind (po ŚPM albo kliknięciu w "Bind"). */
 	private KeyMapping listening;
+	/** Wciśnięty klawisz jest już zajęty: drugie wciśnięcie tego samego ustawia go mimo to. */
+	private InputConstants.Key takenCode;
+	private KeyMapping takenBy;
 	/** Wciśnięty klawisz poszedł na bind: jego litera nie może wpaść do wyszukiwarki. */
 	private boolean bindKeyHeld;
 	private Component hoverTip;
@@ -136,7 +141,7 @@ public class ClickGuiScreen extends Screen {
 		}
 	}
 
-	private abstract static class Setting {
+	abstract static class Setting {
 		final String labelKey;
 		final String tipKey;
 		BooleanSupplier visible = () -> true;
@@ -162,6 +167,58 @@ public class ClickGuiScreen extends Screen {
 		abstract void draw(ClickGuiScreen s, GuiGraphicsExtractor c, int x, int y, int w, boolean hover, float dt);
 
 		void click(ClickGuiScreen s, int button, double mouseX, Hit hit) {
+		}
+
+		Component tip() {
+			return Component.translatable(tipKey);
+		}
+
+		// Dalej: to samo ustawienie w komendzie ";set".
+
+		/** Nazwa z menu bez wartości: "Zwykłe poniżej: 8 HP" to "Zwykłe poniżej". */
+		String name() {
+			String text = Component.translatable(labelKey, "\u0000").getString();
+			int value = text.indexOf('\u0000');
+			return (value < 0 ? text : text.substring(0, value)).replaceAll("[\\s:]+$", "").trim();
+		}
+
+		/** Nazwa, krótki identyfikator (ostatni człon klucza) i aliasy. */
+		List<String> names() {
+			List<String> names = Aliases.names(labelKey, name());
+			names.add(labelKey.substring(labelKey.lastIndexOf('.') + 1));
+			return names;
+		}
+
+		boolean exact(String folded) {
+			return names().stream().anyMatch(n -> Aliases.fold(n).equals(folded));
+		}
+
+		boolean matches(String folded) {
+			return names().stream().anyMatch(n -> Aliases.fold(n).contains(folded));
+		}
+
+		/** Wartości do podpowiedzi; puste: tego ustawienia nie da się zmienić komendą. */
+		List<String> values() {
+			return List.of();
+		}
+
+		boolean accepts(String value) {
+			return false;
+		}
+
+		/** @return false: zła wartość, nic się nie zmieniło */
+		boolean put(String value) {
+			return false;
+		}
+
+		/** Nazwa z obecną wartością. */
+		String shown() {
+			return label().getString();
+		}
+
+		/** Dozwolone wartości, do pokazania graczowi. */
+		String range() {
+			return String.join(", ", values());
 		}
 	}
 
@@ -194,6 +251,28 @@ public class ClickGuiScreen extends Screen {
 		void click(ClickGuiScreen s, int button, double mouseX, Hit hit) {
 			if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) set.accept(!get.getAsBoolean());
 		}
+
+		@Override
+		List<String> values() {
+			return Commands.polish() ? List.of("wł", "wył") : List.of("on", "off");
+		}
+
+		@Override
+		boolean accepts(String value) {
+			return Commands.isOn(value) || Commands.isOff(value);
+		}
+
+		@Override
+		boolean put(String value) {
+			if (!accepts(value)) return false;
+			set.accept(Commands.isOn(value));
+			return true;
+		}
+
+		@Override
+		String shown() {
+			return name() + ": " + Component.translatable(get.getAsBoolean() ? "pvptricks.proxy.on" : "pvptricks.proxy.off").getString();
+		}
 	}
 
 	private static final class ChoiceSetting<E> extends Setting {
@@ -223,6 +302,37 @@ public class ClickGuiScreen extends Screen {
 			int i = values.indexOf(get.get());
 			if (button == InputConstants.MOUSE_BUTTON_LEFT) set.accept(values.get((i + 1) % values.size()));
 			else if (button == InputConstants.MOUSE_BUTTON_RIGHT) set.accept(values.get((i - 1 + values.size()) % values.size()));
+		}
+
+		/** Nazwa z menu, a dla wyliczeń także angielska z kodu. */
+		private E parse(String value) {
+			String folded = Aliases.fold(value);
+			for (E v : values) {
+				if (Aliases.fold(name.apply(v).getString()).equals(folded) || value.equalsIgnoreCase(String.valueOf(v))) return v;
+			}
+			return null;
+		}
+
+		@Override
+		List<String> values() {
+			return values.stream().map(v -> name.apply(v).getString()).toList();
+		}
+
+		@Override
+		boolean accepts(String value) {
+			return parse(value) != null;
+		}
+
+		@Override
+		boolean put(String value) {
+			E v = parse(value);
+			if (v != null) set.accept(v);
+			return v != null;
+		}
+
+		@Override
+		String shown() {
+			return name() + ": " + name.apply(get.get()).getString();
 		}
 	}
 
@@ -275,6 +385,33 @@ public class ClickGuiScreen extends Screen {
 			double f = Mth.clamp((mouseX - hit.x() - 5) / inner, 0, 1);
 			set.accept((int) Math.round(min + f * (max - min)));
 		}
+
+		@Override
+		List<String> values() {
+			// Długi zakres: kilkanaście wartości na przykład, wpisać można każdą.
+			int step = Math.max(1, (max - min) / 10);
+			if (max - min <= 20) step = 1;
+			List<String> values = new ArrayList<>();
+			for (int v = min; v <= max; v += step) values.add(String.valueOf(v));
+			return values;
+		}
+
+		@Override
+		boolean accepts(String value) {
+			return value.matches("-?\\d{1,6}") && Integer.parseInt(value) >= min && Integer.parseInt(value) <= max;
+		}
+
+		@Override
+		boolean put(String value) {
+			if (!accepts(value)) return false;
+			set.accept(Integer.parseInt(value));
+			return true;
+		}
+
+		@Override
+		String range() {
+			return min + "-" + max;
+		}
 	}
 
 	private static class ActionSetting extends Setting {
@@ -314,12 +451,18 @@ public class ClickGuiScreen extends Screen {
 			int vw = s.font.width(v);
 			s.label(c, label(), x, y + 2, w - vw - 4, hover ? TEXT : TEXT_OFF);
 			boolean blink = s.listening == key && (Util.getMillis() / 400) % 2 == 0;
-			c.text(s.font, v, x + w - vw, y + 2, blink ? TEXT : s.listening == key ? s.accent(w) : DIM);
+			c.text(s.font, v, x + w - vw, y + 2, blink ? TEXT : s.listening == key ? s.accent(w) : KeyNames.takenBy(key) != null ? WARN : DIM);
+		}
+
+		@Override
+		Component tip() {
+			KeyMapping other = KeyNames.takenBy(key);
+			return other == null ? super.tip() : Component.translatable("pvptricks.gui.bind.shared", Component.translatable(other.getName()));
 		}
 
 		@Override
 		void click(ClickGuiScreen s, int button, double mouseX, Hit hit) {
-			if (button == InputConstants.MOUSE_BUTTON_LEFT) s.listening = key;
+			if (button == InputConstants.MOUSE_BUTTON_LEFT) s.listen(key);
 			else if (button == InputConstants.MOUSE_BUTTON_RIGHT) s.rebind(key, InputConstants.UNKNOWN);
 		}
 	}
@@ -682,11 +825,18 @@ public class ClickGuiScreen extends Screen {
 		// Bez włącznika tutaj: włączyć można dopiero z wpisanym adresem, a tego pilnuje ekran proxy.
 		Module proxy = new Module("pvptricks.name.proxy", "pvptricks.tip.proxy", null, null,
 				action("pvptricks.proxy.open", "pvptricks.tip.proxy", s -> s.open(new ProxyScreen(s))));
+		Module chatLog = module("chatlog", "pvptricks.tip.chatlog", () -> c.chatLog, v -> c.chatLog = v,
+				new ActionSetting("pvptricks.chatlog.folder", "pvptricks.tip.chatlog.folder", s -> s.open(new ChatLogScreen(s))) {
+					@Override
+					Component label() {
+						return Component.translatable(labelKey, PvpTricksMod.config.chatLogFolder.isEmpty() ? "chat" : PvpTricksMod.config.chatLogFolder);
+					}
+				});
 		if (!Flavor.COSMIC) {
 			for (Panel p : panels) p.modules.removeIf(m -> m.nameKey.equals("pvptricks.name.cosmicsky"));
 			gui.settings.removeIf(s -> s.labelKey.equals("pvptricks.gui.cosmic") || s.labelKey.equals("pvptricks.gui.menucosmic"));
 		}
-		panels.add(new Panel("client", Component.translatable("pvptricks.cat.client"), "✦", new ArrayList<>(List.of(gui, watermark, hud, proxy))));
+		panels.add(new Panel("client", Component.translatable("pvptricks.cat.client"), "✦", new ArrayList<>(List.of(gui, watermark, hud, proxy, chatLog))));
 	}
 
 	// ------------------------------------------------------------------ układ
@@ -836,7 +986,7 @@ public class ClickGuiScreen extends Screen {
 	}
 
 	/** Moduł widziany z komend: przełącznik (null, gdy działa tylko pod klawiszem) i to, czy klawisz go włącza. */
-	public record Entry(String nameKey, BooleanSupplier on, Consumer<Boolean> set, boolean needsKey) {
+	public record Entry(String nameKey, BooleanSupplier on, Consumer<Boolean> set, boolean needsKey, List<Setting> settings) {
 	}
 
 	private static List<Entry> entries;
@@ -846,7 +996,9 @@ public class ClickGuiScreen extends Screen {
 		if (entries == null) {
 			List<Entry> list = new ArrayList<>();
 			for (Panel p : new ClickGuiScreen(null).panels) {
-				for (Module m : p.modules) list.add(new Entry(m.nameKey, m.on, m.set, m.needsKey));
+				for (Module m : p.modules) {
+					list.add(new Entry(m.nameKey, m.on, m.set, m.needsKey, m.settings.stream().filter(s -> !s.values().isEmpty()).toList()));
+				}
 			}
 			entries = List.copyOf(list);
 		}
@@ -967,7 +1119,7 @@ public class ClickGuiScreen extends Screen {
 				boolean sHover = hot && dragging == null && mx >= x + 2 && mx < x + PANEL_W - 2 && my >= sy && my < sy + s.height();
 				s.draw(this, c, sx, sy, sw, sHover || slider != null && slider.setting() == s, dt);
 				hits.add(new Hit(x + 2, sy, PANEL_W - 4, s.height(), p, m, s, false));
-				if (sHover) hoverTip = Component.translatable(s.tipKey);
+				if (sHover) hoverTip = s.tip();
 				sy += s.height();
 			}
 			cy += sh;
@@ -1020,7 +1172,9 @@ public class ClickGuiScreen extends Screen {
 		round2(c, bx, by, w, 16, 0xF0111116);
 		search.extractRenderState(c, mouseX, mouseY, delta);
 
-		Component tip = listening != null ? Component.translatable("pvptricks.gui.bind.hint") : hoverTip != null ? hoverTip : Component.translatable("pvptricks.gui.hint");
+		Component tip = listening != null && takenBy != null
+				? Component.translatable("pvptricks.gui.bind.taken", takenCode.getDisplayName(), Component.translatable(takenBy.getName()))
+				: listening != null ? Component.translatable("pvptricks.gui.bind.hint") : hoverTip != null ? hoverTip : Component.translatable("pvptricks.gui.hint");
 		int maxW = Math.min(width - 20, 400);
 		List<FormattedCharSequence> lines = font.split(tip, maxW);
 		if (lines.size() > 5) lines = lines.subList(0, 5);
@@ -1031,7 +1185,7 @@ public class ClickGuiScreen extends Screen {
 		int ty = by - 5 - h;
 		round2(c, tx - 5, ty, lw + 10, h, 0xD0111116);
 		for (int i = 0; i < lines.size(); i++) {
-			c.text(font, lines.get(i), tx, ty + 4 + i * 10, hoverTip != null || listening != null ? TEXT : TEXT_OFF);
+			c.text(font, lines.get(i), tx, ty + 4 + i * 10, listening != null && takenBy != null ? WARN : hoverTip != null || listening != null ? TEXT : TEXT_OFF);
 		}
 	}
 
@@ -1091,8 +1245,8 @@ public class ClickGuiScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
 		int button = click.button();
 		if (listening != null) {
-			if (button != InputConstants.MOUSE_BUTTON_LEFT && button != InputConstants.MOUSE_BUTTON_RIGHT) rebind(listening, InputConstants.Type.MOUSE.getOrCreate(button));
-			listening = null;
+			if (button != InputConstants.MOUSE_BUTTON_LEFT && button != InputConstants.MOUSE_BUTTON_RIGHT) tryBind(InputConstants.Type.MOUSE.getOrCreate(button));
+			else listening = null;
 			return true;
 		}
 		if (search.isMouseOver(click.x(), click.y()) || click.y() >= height - 24 && Math.abs(click.x() - width / 2.0) < 85) {
@@ -1128,14 +1282,14 @@ public class ClickGuiScreen extends Screen {
 		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 			if (m.on != null) {
 				m.set.accept(!m.enabled());
-				if (m.needsKey && m.enabled() && m.key != null && m.key.isUnbound()) listening = m.key;
+				if (m.needsKey && m.enabled() && m.key != null && m.key.isUnbound()) listen(m.key);
 			} else {
 				m.open = !m.open;
 			}
 		} else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
 			if (!m.settings.isEmpty()) m.open = !m.open;
 		} else if (button == InputConstants.MOUSE_BUTTON_MIDDLE && m.key != null) {
-			listening = m.key;
+			listen(m.key);
 		}
 	}
 
@@ -1188,6 +1342,8 @@ public class ClickGuiScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent input) {
 		if (listening != null) {
+			// Przytrzymany klawisz powtarza się sam i potwierdziłby zajęty bind bez pytania.
+			if (bindKeyHeld) return true;
 			bindKeyHeld = true;
 			int key = input.key();
 			if (key == InputConstants.KEY_ESCAPE) {
@@ -1195,7 +1351,7 @@ public class ClickGuiScreen extends Screen {
 			} else if (key == InputConstants.KEY_BACKSPACE || key == InputConstants.KEY_DELETE) {
 				rebind(listening, InputConstants.UNKNOWN);
 			} else {
-				rebind(listening, InputConstants.getKey(input));
+				tryBind(InputConstants.getKey(input));
 			}
 			return true;
 		}
@@ -1215,6 +1371,23 @@ public class ClickGuiScreen extends Screen {
 	@Override
 	public boolean charTyped(CharacterEvent input) {
 		return bindKeyHeld || super.charTyped(input);
+	}
+
+	private void listen(KeyMapping key) {
+		listening = key;
+		takenCode = null;
+		takenBy = null;
+	}
+
+	/** Zajęty klawisz tylko pokazuje, czyj jest; ustawia go dopiero drugie wciśnięcie. */
+	private void tryBind(InputConstants.Key code) {
+		KeyMapping other = KeyNames.takenBy(listening, code);
+		if (other == null || code.equals(takenCode)) {
+			rebind(listening, code);
+			return;
+		}
+		takenCode = code;
+		takenBy = other;
 	}
 
 	private void rebind(KeyMapping key, InputConstants.Key code) {

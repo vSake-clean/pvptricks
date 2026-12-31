@@ -2,6 +2,7 @@ package pl.vsake.pvptricks;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import java.nio.file.Files;
@@ -544,6 +545,14 @@ public class Config {
 	public int killFxPetals = 80;
 	public boolean killFxSound = true;
 
+	// Zapis czatu
+	public boolean chatLog = false;
+	/** Folder wpisany przez gracza (patrz ChatLog.resolve); pusty: "chat" w folderze gry. */
+	public String chatLogFolder = "";
+
+	/** Profil wczytywany sam po wejściu na serwer: adres (Session.key) -> nazwa profilu. */
+	public java.util.Map<String, String> profileServers = new java.util.HashMap<>();
+
 	/** Znak, od którego zaczynają się komendy moda na czacie. */
 	public String commandPrefix = ";";
 
@@ -639,6 +648,40 @@ public class Config {
 		}
 	}
 
+	/** Pola wspólne dla wszystkich profili (początki nazw): wygląd, przyjaciele i ustawienia samego klienta. */
+	private static final java.util.List<String> NOT_IN_PROFILE = java.util.List.of("gui", "hud", "menuCosmic", "watermark", "friends",
+			"chatLog", "commandPrefix", "bedPearlServers", "profileServers");
+
+	private static boolean inProfile(String field) {
+		return NOT_IN_PROFILE.stream().noneMatch(field::startsWith);
+	}
+
+	/** Moduły i ich ustawienia, do zapisania w profilu. */
+	JsonObject toProfile() {
+		JsonObject all = GSON.toJsonTree(this).getAsJsonObject();
+		for (String name : java.util.List.copyOf(all.keySet())) if (!inProfile(name)) all.remove(name);
+		return all;
+	}
+
+	/**
+	 * Wczytuje profil do tego samego obiektu, bo menu i moduły trzymają do niego odwołania. Ustawienia,
+	 * których w profilu nie ma (starsza wersja moda), zostają bez zmian.
+	 */
+	void applyProfile(JsonObject profile) {
+		JsonObject all = GSON.toJsonTree(this).getAsJsonObject();
+		for (var entry : profile.entrySet()) if (inProfile(entry.getKey())) all.add(entry.getKey(), entry.getValue());
+		Config loaded = GSON.fromJson(all, Config.class);
+		loaded.sanitize();
+		try {
+			for (java.lang.reflect.Field field : Config.class.getFields()) {
+				if (java.lang.reflect.Modifier.isStatic(field.getModifiers()) || !inProfile(field.getName())) continue;
+				field.set(this, field.get(loaded));
+			}
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 	private void sanitize() {
 		if (direction == null) direction = Direction.LEFT;
 		if (tickMode == null) tickMode = TickMode.IN_TICK;
@@ -707,6 +750,8 @@ public class Config {
 		autoGappleNotch = Math.clamp(autoGappleNotch, 0, 19);
 		if (killFxText == null) killFxText = KillText.NICK;
 		killFxPetals = Math.clamp(killFxPetals, 10, 300);
+		if (chatLogFolder == null) chatLogFolder = "";
+		if (profileServers == null) profileServers = new java.util.HashMap<>();
 		if (!validPrefix(commandPrefix)) commandPrefix = ";";
 		if (hudElements == null) hudElements = new java.util.HashMap<>();
 		hudElements.values().removeIf(java.util.Objects::isNull);

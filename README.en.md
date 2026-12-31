@@ -315,13 +315,32 @@ All new modules start turned off and without a key.
 | `;bind set <key> <module>` | sets a key; never overwrites a taken one |
 | `;bind del <module>` | removes a key |
 | `;toggle <module>` | turns a module on or off |
+| `;set <module> <setting> <value>` | changes a setting, e.g. `;set gapple hp 8`; shows the current one without a value |
+| `;profile save/load/del <name>`, `;profile list` | sets of module settings |
+| `;profile server <name>` | profile loaded by itself on this server (`off` disables it) |
 | `;friend add/del <name>`, `;friend list` | friends |
 | `;prefix <character>` | changes the prefix |
 | `;help` | command list |
 
-A message starting with the prefix is never sent to the server, including `;)`. Keys: `x`, `f7`, `rshift`, `mouse4`, `num5`, `[`.
+A message starting with the prefix is not sent to the server by itself, including `;)`: an unknown one is only sent by the **[send]** button (since 1.23.0). Keys: `x`, `f7`, `rshift`, `mouse4`, `num5`, `[`.
 
 **Other module names**: the menu search and the commands also know common names, for example the edge jump is also `parkour`, `parcour`, `auto parkour` and `edge jump`, and aim assist is `aim`, `auto aim` and `aimbot`. Accents, spaces and letter case don't matter.
+
+### Shake Client 1.22.0-1.23.0: chat log, command suggestions and profiles
+**Chat log** (client panel, starts turned off and without a key) saves everything that shows up in chat to txt files, with date and time. Turn it on once: it keeps working after restarting the game until you turn it off.
+
+- Every stay on a server is a separate file, e.g. `play.server.com-31-12-2026-1.46-31-12-2026-2.44.txt` (server, start, end). Moving between modes of a server network doesn't split it. The end time moves while you play, so it is right even after a crash.
+- Set the **folder** in the module, under "Folder: ...": just a name is a folder inside the game folder, a full path and `~/chat` work too. If not set, it is `chat` in the game folder.
+- Color codes are removed, and further lines of one message are indented. If writing fails, the mod says so in chat. Old files are never deleted.
+- The files also contain private messages, so be careful who you send them to.
+
+**Suggestions after `;`**: a list like after `/`, with commands, modules (also by their other names), free keys, settings, names and profiles. Tab completes, arrows select, Esc hides. Enter picks a suggestion, and runs a finished command.
+
+**Typos**: `;toggle crystl` answers "Did you mean [Auto crystal]?" and one click fixes it. An unknown command such as `;3` comes with a **[send]** button that sends it as a normal message. The chat stays open then.
+
+**Profiles** hold the settings of all modules (files in `config/pvptricks-profiles`). They don't include the look of the menu and HUD, friends, the chat log or keys. After leaving a server with its own profile the settings stay as they are in it.
+
+**Taken key**: the menu says who uses it and only sets it on the second press. A key shared by two binds is red in the module settings.
 
 ### Proxy: the server does not see your IP
 The game connects to the server through a **SOCKS5** proxy, so the server sees the proxy's IP instead of yours. The **Proxy** button is in the corner of the server list, and in ClickGUI in the client panel. Enter the address as `host:port`, the login and password (if any), click **Test proxy** and turn it on. You can also paste everything at once: `host:port:login:password` or `socks5://login:password@host:port`. You need your own proxy, the mod does not provide one.
@@ -336,8 +355,8 @@ The game connects to the server through a **SOCKS5** proxy, so the server sees t
 ## Building and tests
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.21.0.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.21.0.jar
+./gradlew build                                  # build/libs/pvptricks-1.23.0.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.23.0.jar
 ```
 
 **The minimal version** (`-Pminimal`) is the same mod without the cosmic sky, the cosmic ClickGUI background and the cosmic main menu (their settings are gone too). ESP skips whatever is off screen, and the pearl path, the jump check, the watermark and the HUD panels are computed less often than every frame. All other features and the config are shared. Keep only one of the two files in `mods`. In this variant files from `src/minimal` replace the files at the same path in `src/main`, so a change to such a file has to be made in both places.

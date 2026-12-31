@@ -32,7 +32,7 @@ public class PvpTricksMod implements ClientModInitializer {
 
 	private enum Toggle { TICK, SHIELD, CART, CRIT, AXE, STUN, MLG, DTAP, AIM, AUTOMACE, EDGE, JUMPCHECK, ESP,
 		AUTOSPRINT, SCAFFOLD, STORAGEESP, ITEMESP, ANTIMISS, FULLBRIGHT, BLOCKESP, AUTOTOTEM, NORENDER,
-		TRIGGERBOT, PEARLFOLLOW, AUTOCRYSTAL, ANTIWEB, AUTOSHIELD, REFILL, GAPPLE, MACEALARM, KILLFX }
+		TRIGGERBOT, PEARLFOLLOW, AUTOCRYSTAL, ANTIWEB, AUTOSHIELD, REFILL, GAPPLE, MACEALARM, KILLFX, CHATLOG }
 
 	@Override
 	public void onInitializeClient() {
@@ -40,6 +40,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		Friends.reload();
 		ProxyScreen.register();
 		Commands.init();
+		ChatLog.init();
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("pvptricks", "main"));
 		KeyMapping guiKey = key("gui", InputConstants.KEY_RSHIFT, category);
@@ -94,6 +95,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		KeyMapping gappleKey = key("auto_gapple", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping maceAlarmKey = key("mace_alarm", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping killFxKey = key("kill_fx", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping chatLogKey = key("chat_log", InputConstants.UNKNOWN.getValue(), category);
 		Zoom.init(zoomKey);
 		// Rejestracja elementów HUD (kolejność = kolejność rysowania).
 		List.of(Watermark.INSTANCE, CoordsHud.INSTANCE, Keystrokes.INSTANCE, PotionHud.INSTANCE, InventoryHud.INSTANCE, ComboCounter.INSTANCE);
@@ -150,6 +152,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		HudPanels.bind(gappleKey, "pvptricks.name.gapple", () -> config.autoGapple);
 		HudPanels.bind(maceAlarmKey, "pvptricks.name.macealarm", () -> config.maceAlarm);
 		HudPanels.bind(killFxKey, "pvptricks.name.killfx", () -> config.killFx);
+		HudPanels.bind(chatLogKey, "pvptricks.name.chatlog", () -> config.chatLog);
 
 		ClientTickEvents.START_CLIENT_TICK.register(client -> {
 			Easy360.startTick(client);
@@ -159,6 +162,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			Session.tick(client);
 			Visuals.tick();
 			Feedback.tick();
 			if (client.player == null) {
@@ -238,6 +242,7 @@ public class PvpTricksMod implements ClientModInitializer {
 				while (gappleKey.consumeClick()) onToggleKey(client, Toggle.GAPPLE);
 				while (maceAlarmKey.consumeClick()) onToggleKey(client, Toggle.MACEALARM);
 				while (killFxKey.consumeClick()) onToggleKey(client, Toggle.KILLFX);
+				while (chatLogKey.consumeClick()) onToggleKey(client, Toggle.CHATLOG);
 				while (webKey.consumeClick()) WebTrap.key(client);
 				while (anchorKey.consumeClick()) AnchorBomb.start(client);
 				// Najpierw obrona: tarcza i jabłko trzymają używanie, więc reszta wtedy czeka.
@@ -381,6 +386,7 @@ public class PvpTricksMod implements ClientModInitializer {
 			case GAPPLE -> config.autoGapple = !config.autoGapple;
 			case MACEALARM -> config.maceAlarm = !config.maceAlarm;
 			case KILLFX -> config.killFx = !config.killFx;
+			case CHATLOG -> config.chatLog = !config.chatLog;
 			case PEARLFOLLOW -> config.pearlFollow = !config.pearlFollow;
 		};
 		config.save();
@@ -460,6 +466,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		if (config.autoGapple) hudLine(lines, Component.translatable("pvptricks.name.gapple"), null, 0xFFFFD700);
 		if (config.maceAlarm) hudLine(lines, Component.translatable("pvptricks.name.macealarm"), null, 0xFFFF7F3F);
 		if (config.killFx) hudLine(lines, Component.translatable("pvptricks.name.killfx"), null, 0xFFFF9FCF);
+		if (config.chatLog) hudLine(lines, Component.translatable("pvptricks.name.chatlog"), null, 0xFFAAAAAA);
 		if (config.webAuto) hudLine(lines, Component.translatable("pvptricks.name.web"), null, 0xFFEEEEEE);
 		if (Zoom.active()) hudLine(lines, Component.translatable("pvptricks.name.zoom"), null, 0xFFFFFFFF);
 		if (ProxyNet.active(Minecraft.getInstance())) hudLine(lines, Component.translatable("pvptricks.name.proxy"), null, 0xFF55FF55);
