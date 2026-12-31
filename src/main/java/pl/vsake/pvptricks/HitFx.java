@@ -56,7 +56,8 @@ public final class HitFx {
 			return n;
 		});
 		t.ticks = TRACK_TICKS;
-		if (cfg.hitFxFlash) t.flash = 6;
+		// Przy spamie klików liczy się tylko ten, który mógł trafić; inaczej cel świeciłby bez przerwy.
+		if (cfg.hitFxFlash && !(TriggerBot.spam() && living.hurtTime > 0)) t.flash = 6;
 	}
 
 	public static void tick(Minecraft client) {

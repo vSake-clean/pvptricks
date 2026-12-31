@@ -15,6 +15,7 @@ public abstract class LivingEntityMixin {
 		LivingEntity self = (LivingEntity) (Object) this;
 		if (self.level().isClientSide()) {
 			AutoHit.onDamaged(self, source);
+			pl.vsake.pvptricks.KillFx.onDamaged(self, source);
 		}
 	}
 }

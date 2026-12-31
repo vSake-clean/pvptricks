@@ -165,6 +165,28 @@ public class Config {
 		}
 	}
 
+	/** Jak klawisz włącza freelook. */
+	public enum LookKey {
+		/** Kliknięcie przełącza, przytrzymanie działa do puszczenia. */
+		BOTH, HOLD, TOGGLE;
+
+		public Component label() {
+			return Component.translatable("pvptricks.freelook.key." + name().toLowerCase(Locale.ROOT));
+		}
+	}
+
+	/** Kiedy klika triggerbot. */
+	public enum TriggerMode {
+		/** 1.9+: jeden klik, gdy cios się naładuje. */
+		CHARGED,
+		/** 1.8: ciągłe klikanie w ustawionym tempie, naładowanie nie ma znaczenia. */
+		SPAM;
+
+		public Component label() {
+			return Component.translatable("pvptricks.trigger.mode." + name().toLowerCase(Locale.ROOT));
+		}
+	}
+
 	/** Kolor akcentu ClickGUI: dwa końce animowanego gradientu. */
 	public enum GuiAccent {
 		VIOLET(0xFF6A3DFF, 0xFFC04BFF), BLUE(0xFF2F6BFF, 0xFF3FD0FF), MINT(0xFF00C6A0, 0xFF4BE3FF),
@@ -380,6 +402,7 @@ public class Config {
 	public boolean autoSprint = false;
 	/** Prędkość freecamu w dziesiątych częściach kratki na tick. */
 	public int freecamSpeed = 6;
+	public LookKey freelookKey = LookKey.BOTH;
 	public boolean scaffold = false;
 	public ScaffoldMode scaffoldMode = ScaffoldMode.LEGIT;
 	/** Legit: tylko z blokiem w ręce. */
@@ -462,6 +485,13 @@ public class Config {
 	public boolean zoomKeepScroll = false;
 	public boolean zoomSlowMouse = true;
 	public boolean triggerBot = false;
+	public TriggerMode triggerMode = TriggerMode.CHARGED;
+	/** Tryb 1.8: średnio tyle kliknięć na sekundę. */
+	public int triggerCps = 12;
+	/** Tryb 1.8: o tyle procent przerwa między kliknięciami może być krótsza albo dłuższa. */
+	public int triggerSpread = 25;
+	/** Klika tylko, gdy gracz trzyma przycisk ataku. */
+	public boolean triggerHold = false;
 	/** Klika przy takim naładowaniu ciosu (%). */
 	public int triggerCharge = 95;
 	/** Losowe opóźnienie kliknięcia: od 0 do tylu ticków. */
@@ -716,6 +746,7 @@ public class Config {
 		watermarkY = clamp01(watermarkY, 0f);
 		watermarkScale = Float.isFinite(watermarkScale) ? Math.clamp(watermarkScale, 0.5f, 2f) : 1f;
 		freecamSpeed = Math.clamp(freecamSpeed, 1, 30);
+		if (freelookKey == null) freelookKey = LookKey.BOTH;
 		if (scaffoldMode == null) scaffoldMode = ScaffoldMode.LEGIT;
 		scaffoldSneakTicks = Math.clamp(scaffoldSneakTicks, 1, 8);
 		storageEspRange = Math.clamp(storageEspRange, 16, 160);
@@ -733,6 +764,9 @@ public class Config {
 		zoomAnimMs = Math.clamp(zoomAnimMs, 0, 1000);
 		triggerCharge = Math.clamp(triggerCharge, 50, 100);
 		triggerDelay = Math.clamp(triggerDelay, 0, 6);
+		if (triggerMode == null) triggerMode = TriggerMode.CHARGED;
+		triggerCps = Math.clamp(triggerCps, 1, 20);
+		triggerSpread = Math.clamp(triggerSpread, 0, 50);
 		if (pearlStrikeMode == null) pearlStrikeMode = StrikeMode.AUTO;
 		pearlStrikeLead = Math.clamp(pearlStrikeLead, 0, 6);
 		pearlFollowRange = Math.clamp(pearlFollowRange, 8, 80);

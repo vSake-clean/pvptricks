@@ -14,6 +14,7 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.player.LocalPlayer;
 import pl.vsake.pvptricks.AimAssist;
 import pl.vsake.pvptricks.Freecam;
+import pl.vsake.pvptricks.Freelook;
 import pl.vsake.pvptricks.Zoom;
 
 @Mixin(MouseHandler.class)
@@ -28,6 +29,7 @@ public abstract class MouseMixin {
 	/** Ruch myszy z tej klatki, zanim gra go zużyje i wyzeruje. */
 	@Inject(method = "handleAccumulatedMovement", at = @At("HEAD"))
 	private void pvptricks$mouseMoved(CallbackInfo ci) {
+		Freelook.update(minecraft);
 		pvptricks$movedX = accumulatedDX;
 		pvptricks$movedY = accumulatedDY;
 	}
@@ -35,6 +37,8 @@ public abstract class MouseMixin {
 	/** Raz na klatkę, zaraz po tym, jak gra obróciła kamerę ruchem myszy. */
 	@Inject(method = "handleAccumulatedMovement", at = @At("TAIL"))
 	private void pvptricks$aim(CallbackInfo ci) {
+		// Freelook: nic nie obraca gracza, póki kamera krąży wokół niego.
+		if (Freelook.active()) return;
 		if (!Freecam.active()) AimAssist.frame(minecraft, pvptricks$movedX, pvptricks$movedY);
 		pl.vsake.pvptricks.BridgeAssist.frame(minecraft);
 	}
@@ -45,7 +49,7 @@ public abstract class MouseMixin {
 		if (action == 1 && minecraft.gui.screen() == null) pl.vsake.pvptricks.Keystrokes.click(input.button());
 	}
 
-	/** Freecam: mysz obraca kamerę, a gracz zostaje tak, jak patrzył. */
+	/** Freecam i freelook: mysz obraca kamerę, a gracz zostaje tak, jak patrzył. */
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void pvptricks$freecamLook(LocalPlayer player, double dx, double dy, Operation<Void> original) {
@@ -54,6 +58,7 @@ public abstract class MouseMixin {
 		dx *= slow;
 		dy *= slow;
 		if (Freecam.active()) Freecam.look(dx, dy);
+		else if (Freelook.active()) Freelook.look(dx, dy);
 		else original.call(player, dx, dy);
 	}
 

@@ -305,7 +305,7 @@ Wszystkie nowe moduły startują wyłączone i bez klawisza.
 - **Auto refill** („Automaty”): dokłada na hotbar perły, wind charge i złote jabłka z plecaka, bez otwierania ekwipunku.
 - **Auto gapple** („Automaty”): poniżej progu HP je zwykłe jabłko, przy bardzo niskim enchantowane. Czeka najwyżej pół sekundy na twój naładowany hit.
 - **Mace alarm** („Mace”): strzałka, dźwięk, czas do uderzenia i szacowane obrażenia, gdy ktoś z mace jest nad tobą.
-- **Kill effect** („Render”): płatki sakury i napis (np. „Nick ✿ x3”) po zabiciu gracza. Liczy się śmierć do 5 sekund po twoim trafieniu.
+- **Kill effect** („Render”): kwiat wiśni, płatki i napis (np. „Nick ✿ x3”) po zabiciu gracza. Od 1.26.0 poznaje zabójstwa także po wiadomościach serwera.
 
 **Komendy na czacie** (prefiks `;`):
 
@@ -342,6 +342,30 @@ Wiadomość zaczynająca się od prefiksu nie idzie sama na serwer, także `;)`:
 
 **Zajęty klawisz**: menu ostrzega, czyj jest, a ustawia go dopiero po drugim wciśnięciu. Klawisz wspólny dla dwóch bindów jest w ustawieniach modułu na czerwono.
 
+### Shake Client 1.26.0: nowy kill effect
+**Wykrywanie.** Serwery PvP potrafią uleczyć albo przenieść pokonanego w tej samej chwili, więc gra nigdy nie widziała u niego 0 HP i efekt się nie odpalał. Teraz zabójstwo liczy się też, gdy serwer napisze o nim na czacie, pasku akcji albo w tytule („ty pokonał X”, „X został zabity przez ty”, „You killed X”), pokaże samą animację śmierci albo ranny przeciwnik nagle zniknie. Trafienia z łuku, spear i wybuchów też są zaliczane. Jedno zabójstwo daje jeden efekt, a seria zeruje się po twojej śmierci.
+
+**Wygląd.** Zamiast cząsteczek Minecrafta własna grafika: na ziemi rozkwita kwiat wiśni, z błysku i słupa światła lecą iskry i płatki, które wirują i kładą się na podłodze. Wszystko liczy karta graficzna jednym rysowaniem na efekt, więc zabójstwo nie obciąża gry setkami cząsteczek z kolizjami.
+
+Przycisk **Pokaż efekt** w ustawieniach modułu odpala go bez zabijania.
+
+### Shake Client 1.25.0: Freelook
+**Freelook** („Render”, bez domyślnego klawisza): kamera krąży wokół twojej postaci, a ona dalej patrzy tam, gdzie patrzyła. WASD działa względem postaci, więc możesz biec do przodu i oglądać się za siebie. Celowanie i ciosy też zostają przy postaci, a serwer nie widzi żadnego obrotu. Po wyłączeniu wraca poprzedni widok.
+
+Ustawienie **Klawisz**: *oba* (krótkie kliknięcie włącza na stałe, przytrzymanie działa do puszczenia), *trzymaj* albo *kliknij*. Wsparcie celowania i Bridge assist nie działają, póki kamera krąży.
+
+### Shake Client 1.24.0: triggerbot do PvP 1.8
+Triggerbot ma teraz ustawienie **Tryb**:
+
+- **1.9+** (domyślnie): jak dotąd, jeden klik, gdy cios się naładuje.
+- **1.8 spam**: gdy celownik jest na przeciwniku, klika cały czas w ustawionym tempie i nie patrzy na naładowanie.
+  - **CPS** (1-20): średnia liczba kliknięć na sekundę.
+  - **Odstępy** (±0-50%): jak nierówno klika. Po najechaniu menu pokazuje to w milisekundach, np. 12 CPS i ±25% to 63-104 ms. 0 = zawsze równo.
+  - Timing krytyków, tarczy i ognia nie wstrzymuje wtedy klików.
+- **Tylko z LPM** (oba tryby, domyślnie wyłączone): klika tylko, gdy trzymasz przycisk ataku.
+
+Z czatu: `;set triggerbot tryb 1.8`, `;set triggerbot cps 14`, `;set triggerbot odstępy 30`. Kliknięcia trybu 1.8 liczą się do CPS w panelu keystrokes.
+
 ### Proxy: serwer nie widzi twojego IP
 Gra łączy się z serwerem przez proxy **SOCKS5**, więc serwer widzi IP proxy zamiast twojego. Przycisk **Proxy** jest w rogu listy serwerów, a w ClickGUI w panelu klienta. Wpisz adres `host:port`, login i hasło (jeśli są), kliknij **Sprawdź proxy** i włącz. Można też wkleić całość naraz: `host:port:login:hasło` albo `socks5://login:hasło@host:port`. Proxy trzeba mieć własne, mod żadnego nie daje.
 
@@ -355,8 +379,8 @@ Gra łączy się z serwerem przez proxy **SOCKS5**, więc serwer widzi IP proxy 
 ## Budowanie i testy
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.23.0.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.23.0.jar
+./gradlew build                                  # build/libs/pvptricks-1.26.0.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.26.0.jar
 ```
 
 **Wersja minimalistyczna** (`-Pminimal`) to ten sam mod bez kosmicznego nieba, kosmicznego tła ClickGUI i kosmicznego menu głównego (nie ma ich też w ustawieniach). ESP nie rysuje tego, co poza ekranem, a tor perły, „Czy doskoczę”, watermark i panele HUD liczą się rzadziej niż co klatkę. Wszystkie pozostałe funkcje i config są wspólne. W `mods` trzymaj tylko jeden z tych dwóch plików. Pliki z `src/minimal` zastępują w tym wariancie pliki o tej samej ścieżce z `src/main`, więc zmianę w takim pliku trzeba zrobić w obu miejscach.

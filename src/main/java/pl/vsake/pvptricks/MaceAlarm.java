@@ -131,7 +131,7 @@ public final class MaceAlarm {
 		int cx = c.guiWidth() / 2, cy = c.guiHeight() / 2;
 		c.pose().pushMatrix();
 		c.pose().translate(cx, cy);
-		c.pose().rotate((float) Math.toRadians(Mth.wrapDegrees(yaw - me.getYRot())));
+		c.pose().rotate((float) Math.toRadians(Mth.wrapDegrees(yaw - (Freelook.active() ? Freelook.yaw() : me.getYRot()))));
 		for (int i = 0; i < 7; i++) c.fill(-i, -40 + i, i + 1, -39 + i, color);
 		c.pose().popMatrix();
 		c.centeredText(client.font, line(t, me), cx, cy - 56, color);

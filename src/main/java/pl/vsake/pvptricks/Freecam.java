@@ -32,6 +32,8 @@ public final class Freecam {
 		if (active) {
 			stop(client);
 		} else if (client.player != null) {
+			// Najpierw wraca zwykły widok, żeby freecam nie zapamiętał kamery freelooka.
+			Freelook.stop(client);
 			active = true;
 			pos = lastPos = client.gameRenderer.mainCamera().position();
 			yaw = client.player.getYRot();

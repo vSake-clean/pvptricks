@@ -305,7 +305,7 @@ All new modules start turned off and without a key.
 - **Auto refill**: tops up pearls, wind charges and golden apples on the hotbar from your inventory without opening it.
 - **Auto gapple**: eats a regular apple below the HP threshold, an enchanted one at very low HP. Waits at most half a second for your charged hit.
 - **Mace alarm**: arrow, sound, time to impact and estimated damage when someone with a mace is above you.
-- **Kill effect**: sakura petals and a caption (such as "Name ✿ x3") after killing a player. A death within 5 seconds of your hit counts.
+- **Kill effect**: a cherry blossom, petals and a caption (such as "Name ✿ x3") after killing a player. Since 1.26.0 it also recognises kills from server messages.
 
 **Chat commands** (prefix `;`):
 
@@ -342,6 +342,30 @@ A message starting with the prefix is not sent to the server by itself, includin
 
 **Taken key**: the menu says who uses it and only sets it on the second press. A key shared by two binds is red in the module settings.
 
+### Shake Client 1.26.0: new kill effect
+**Detection.** PvP servers can heal or teleport the loser in the same instant, so the game never saw them at 0 HP and the effect didn't fire. A kill now also counts when the server mentions it in chat, the action bar or a title ("you defeated X", "X was killed by you", "You killed X"), shows only the death animation, or a wounded opponent suddenly vanishes. Bow, spear and explosion hits count too. One kill gives one effect, and the streak resets when you die.
+
+**Look.** Custom graphics instead of Minecraft particles: a cherry blossom opens on the ground, and a flash and a beam of light throw out sparks and petals that swirl and settle on the floor. The graphics card does it all in one draw per effect, so a kill no longer loads the game with hundreds of colliding particles.
+
+The **Show effect** button in the module settings plays it without a kill.
+
+### Shake Client 1.25.0: Freelook
+**Freelook** ("Render", no default key): the camera orbits your character while it keeps looking where it was. WASD works relative to the character, so you can run forward and look behind. Aim and hits stay with the character too, and the server sees no rotation. Turning it off brings back the previous view.
+
+The **Key** setting: *both* (a short click turns it on for good, holding works until you let go), *hold* or *click*. Aim assist and Bridge assist don't work while the camera orbits.
+
+### Shake Client 1.24.0: triggerbot for 1.8 PvP
+The triggerbot now has a **Mode** setting:
+
+- **1.9+** (default): as before, one click when the attack is charged.
+- **1.8 spam**: while the crosshair is on an enemy, it keeps clicking at the set rate and ignores the attack charge.
+  - **CPS** (1-20): average clicks per second.
+  - **Intervals** (±0-50%): how uneven the clicks are. Hovering shows it in milliseconds, e.g. 12 CPS and ±25% is 63-104 ms. 0 = always even.
+  - Crit, shield and fire timing don't hold clicks back in this mode.
+- **Only with LMB** (both modes, off by default): clicks only while you hold the attack button.
+
+From chat: `;set triggerbot mode 1.8`, `;set triggerbot cps 14`, `;set triggerbot intervals 30`. Clicks of the 1.8 mode count towards the CPS in the keystrokes panel.
+
 ### Proxy: the server does not see your IP
 The game connects to the server through a **SOCKS5** proxy, so the server sees the proxy's IP instead of yours. The **Proxy** button is in the corner of the server list, and in ClickGUI in the client panel. Enter the address as `host:port`, the login and password (if any), click **Test proxy** and turn it on. You can also paste everything at once: `host:port:login:password` or `socks5://login:password@host:port`. You need your own proxy, the mod does not provide one.
 
@@ -355,8 +379,8 @@ The game connects to the server through a **SOCKS5** proxy, so the server sees t
 ## Building and tests
 
 ```
-./gradlew build                                  # build/libs/pvptricks-1.23.0.jar (Minecraft 26.3)
-./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.23.0.jar
+./gradlew build                                  # build/libs/pvptricks-1.26.0.jar (Minecraft 26.3)
+./gradlew build -Pminimal                        # build/minimal/libs/pvptricks-minimal-1.26.0.jar
 ```
 
 **The minimal version** (`-Pminimal`) is the same mod without the cosmic sky, the cosmic ClickGUI background and the cosmic main menu (their settings are gone too). ESP skips whatever is off screen, and the pearl path, the jump check, the watermark and the HUD panels are computed less often than every frame. All other features and the config are shared. Keep only one of the two files in `mods`. In this variant files from `src/minimal` replace the files at the same path in `src/main`, so a change to such a file has to be made in both places.

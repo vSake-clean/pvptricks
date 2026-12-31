@@ -57,13 +57,14 @@ public final class Aliases {
 		add("name.automace", "auto mace", "mace", "mace aura", "slam");
 		add("name.macechest", "mace chestplate", "mace armor", "auto chestplate", "napiersnik");
 		add("name.aim", "aim", "auto aim", "aim assist", "aimbot", "aim bot", "lock on", "celowanie");
-		add("name.trigger", "triggerbot", "trigger bot", "trigger", "auto click", "auto clicker", "autoclicker");
+		add("name.trigger", "triggerbot", "trigger bot", "trigger", "auto click", "auto clicker", "autoclicker", "1.8 pvp", "spam click");
 		add("name.friends", "friends", "friend", "przyjaciel", "znajomi", "whitelist");
 		add("name.esp", "esp", "player esp", "wallhack", "wh", "tracers");
 		add("name.health", "health tags", "hp", "health", "nametags", "name tags", "zycie");
 		add("name.storageesp", "storage esp", "chest esp", "skrzynie");
 		add("name.itemesp", "item esp", "drops", "przedmioty");
 		add("name.blockesp", "block esp", "xray", "x ray", "ores", "bed esp", "rudy");
+		add("name.freelook", "freelook", "free look", "perspective", "perspektywa", "rozgladanie", "obracanie kamery", "360 look");
 		add("name.freecam", "freecam", "free camera", "kamera");
 		add("name.cosmicsky", "cosmic sky", "sky", "niebo", "galaxy");
 		add("name.norender", "no render", "no hurt cam", "no fire", "low fire", "anti blind");
@@ -89,6 +90,8 @@ public final class Aliases {
 		add("name.chatlog", "chat log", "chat logger", "log chat", "save chat", "log czatu", "zapisz czat", "zapisywanie czatu", "historia czatu", "czat", "chat");
 		// Ustawienia, do komendy ";set".
 		add("gapple.health", "hp", "zycie");
+		add("trigger.cps", "kliki", "clicks", "tempo");
+		add("trigger.spread", "odstep", "interval", "rozrzut", "jitter");
 		add("gapple.notch", "notch hp", "enchanted hp");
 		add("gui.module", "click gui", "clickgui", "gui", "menu", "theme", "motyw");
 		add("gui.watermark", "watermark", "logo");

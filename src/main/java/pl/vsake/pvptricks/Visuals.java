@@ -121,10 +121,11 @@ public final class Visuals {
 	}
 
 	public static float cameraYaw(float yaw) {
-		return yaw + cameraYaw;
+		return Freelook.active() ? Freelook.yaw() : yaw + cameraYaw;
 	}
 
 	public static float cameraPitch(float pitch) {
+		if (Freelook.active()) return Freelook.pitch();
 		return cameraPitch == 0f ? pitch : Math.clamp(pitch + cameraPitch, -90f, 90f);
 	}
 }

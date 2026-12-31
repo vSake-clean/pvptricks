@@ -83,6 +83,8 @@ public final class AutoHit {
 	public static Decision decide(Minecraft client) {
 		Config cfg = PvpTricksMod.config;
 		if (!cfg.tickSync && !cfg.shieldTiming && !cfg.critTiming) return Decision.NOT_ENGAGED;
+		// PvP 1.8: liczy się stałe tempo klikania, więc żaden klik nie czeka na lepszy moment.
+		if (TriggerBot.spam()) return Decision.NOT_ENGAGED;
 		LocalPlayer player = client.player;
 		if (player == null
 				|| !(client.hitResult instanceof EntityHitResult hit)

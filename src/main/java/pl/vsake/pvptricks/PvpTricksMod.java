@@ -74,6 +74,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		KeyMapping autoSprintKey = key("auto_sprint", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping scaffoldKey = key("scaffold", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping freecamKey = key("freecam", InputConstants.UNKNOWN.getValue(), category);
+		KeyMapping freelookKey = key("freelook", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping storageEspKey = key("storage_esp", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping itemEspKey = key("item_esp", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping antiMissKey = key("anti_miss", InputConstants.UNKNOWN.getValue(), category);
@@ -97,6 +98,8 @@ public class PvpTricksMod implements ClientModInitializer {
 		KeyMapping killFxKey = key("kill_fx", InputConstants.UNKNOWN.getValue(), category);
 		KeyMapping chatLogKey = key("chat_log", InputConstants.UNKNOWN.getValue(), category);
 		Zoom.init(zoomKey);
+		Freelook.init(freelookKey);
+		KillBloom.init();
 		// Rejestracja elementów HUD (kolejność = kolejność rysowania).
 		List.of(Watermark.INSTANCE, CoordsHud.INSTANCE, Keystrokes.INSTANCE, PotionHud.INSTANCE, InventoryHud.INSTANCE, ComboCounter.INSTANCE);
 
@@ -124,6 +127,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		HudPanels.bind(autoSprintKey, "pvptricks.name.autosprint", () -> config.autoSprint);
 		HudPanels.bind(scaffoldKey, "pvptricks.name.scaffold", () -> config.scaffold);
 		HudPanels.bind(freecamKey, "pvptricks.name.freecam", Freecam::active);
+		HudPanels.bind(freelookKey, "pvptricks.name.freelook", Freelook::active);
 		HudPanels.bind(storageEspKey, "pvptricks.name.storageesp", () -> config.storageEsp);
 		HudPanels.bind(itemEspKey, "pvptricks.name.itemesp", () -> config.itemEsp);
 		HudPanels.bind(antiMissKey, "pvptricks.name.antimiss", () -> config.antiMiss);
@@ -184,6 +188,7 @@ public class PvpTricksMod implements ClientModInitializer {
 				StorageEsp.reset();
 				Scaffold.reset();
 				Freecam.reset(client);
+				Freelook.stop(client);
 				BlockEsp.reset();
 				HitFx.reset();
 				ComboCounter.reset();
@@ -450,6 +455,7 @@ public class PvpTricksMod implements ClientModInitializer {
 		if (config.autoSprint) hudLine(lines, Component.translatable("pvptricks.name.autosprint"), null, 0xFF77DDFF);
 		if (config.scaffold) hudLine(lines, Component.translatable("pvptricks.hud.scaffold", config.scaffoldMode.label()), null, 0xFFFFAA00);
 		if (Freecam.active()) hudLine(lines, Component.translatable("pvptricks.name.freecam"), null, 0xFFCC99FF);
+		if (Freelook.active()) hudLine(lines, Component.translatable("pvptricks.name.freelook"), null, 0xFFCC99FF);
 		if (config.storageEsp) hudLine(lines, Component.translatable("pvptricks.hud.storageesp", StorageEsp.count()), null, 0xFFFFAA00);
 		if (config.itemEsp) hudLine(lines, Component.translatable("pvptricks.name.itemesp"), null, 0xFF55FFFF);
 		if (config.antiMiss) hudLine(lines, Component.translatable("pvptricks.name.antimiss"), null, 0xFFFF5555);
@@ -457,7 +463,10 @@ public class PvpTricksMod implements ClientModInitializer {
 		if (config.autoTotem) hudLine(lines, Component.translatable("pvptricks.name.autototem"), null, 0xFFFFD700);
 		if (config.autoPearl) hudLine(lines, Component.translatable("pvptricks.name.autopearl"), null, 0xFF55DDAA);
 		if (config.bridgeAssist) hudLine(lines, Component.translatable("pvptricks.name.bridgeassist"), null, 0xFFFFAA00);
-		if (config.triggerBot) hudLine(lines, Component.translatable("pvptricks.name.trigger"), null, 0xFFFF5555);
+		if (config.triggerBot) {
+			hudLine(lines, TriggerBot.spam() ? Component.translatable("pvptricks.hud.trigger.spam", config.triggerCps)
+					: Component.translatable("pvptricks.name.trigger"), null, 0xFFFF5555);
+		}
 		if (config.pearlFollow) hudLine(lines, Component.translatable("pvptricks.name.pearlfollow"), null, 0xFF55DDAA);
 		if (config.autoCrystal) hudLine(lines, Component.translatable("pvptricks.name.autocrystal"), null, 0xFFFF77CC);
 		if (config.antiWeb) hudLine(lines, Component.translatable("pvptricks.name.antiweb"), null, 0xFFEEEEEE);

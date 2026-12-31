@@ -304,13 +304,14 @@ public class ClickGuiScreen extends Screen {
 			else if (button == InputConstants.MOUSE_BUTTON_RIGHT) set.accept(values.get((i - 1 + values.size()) % values.size()));
 		}
 
-		/** Nazwa z menu, a dla wyliczeń także angielska z kodu. */
+		/** Nazwa z menu (albo jej początek, gdy pasuje tylko jedna), a dla wyliczeń także angielska z kodu. */
 		private E parse(String value) {
 			String folded = Aliases.fold(value);
 			for (E v : values) {
 				if (Aliases.fold(name.apply(v).getString()).equals(folded) || value.equalsIgnoreCase(String.valueOf(v))) return v;
 			}
-			return null;
+			List<E> found = folded.isEmpty() ? List.of() : values.stream().filter(v -> Aliases.fold(name.apply(v).getString()).startsWith(folded)).toList();
+			return found.size() == 1 ? found.getFirst() : null;
 		}
 
 		@Override
@@ -336,7 +337,7 @@ public class ClickGuiScreen extends Screen {
 		}
 	}
 
-	private static final class SliderSetting extends Setting {
+	private static class SliderSetting extends Setting {
 		final int min;
 		final int max;
 		final IntSupplier get;
@@ -697,7 +698,11 @@ public class ClickGuiScreen extends Screen {
 						choice("pvptricks.killfx.text", "pvptricks.tip.killfx.text", () -> c.killFxText, v -> c.killFxText = v,
 								Config.KillText.values(), Config.KillText::label),
 						slider("pvptricks.killfx.petals", "pvptricks.tip.killfx.petals", 10, 300, () -> c.killFxPetals, v -> c.killFxPetals = v),
-						bool("pvptricks.killfx.sound", "pvptricks.tip.killfx.sound", () -> c.killFxSound, v -> c.killFxSound = v)),
+						bool("pvptricks.killfx.sound", "pvptricks.tip.killfx.sound", () -> c.killFxSound, v -> c.killFxSound = v),
+						action("pvptricks.killfx.preview", "pvptricks.tip.killfx.preview", s -> {
+							s.open(null);
+							KillFx.preview(net.minecraft.client.Minecraft.getInstance());
+						})),
 				module("crosshair", "pvptricks.tip.crosshair", () -> c.crosshair, v -> c.crosshair = v,
 						slider("pvptricks.crosshair.length", "pvptricks.tip.crosshair", 1, 10, () -> c.crosshairLength, v -> c.crosshairLength = v),
 						slider("pvptricks.crosshair.gap", "pvptricks.tip.crosshair", 0, 8, () -> c.crosshairGap, v -> c.crosshairGap = v),
@@ -717,6 +722,9 @@ public class ClickGuiScreen extends Screen {
 						bool("pvptricks.zoom.keep", "pvptricks.tip.zoom.keep", () -> c.zoomKeepScroll, v -> c.zoomKeepScroll = v)
 								.when(() -> c.zoomScroll),
 						bool("pvptricks.zoom.mouse", "pvptricks.tip.zoom.mouse", () -> c.zoomSlowMouse, v -> c.zoomSlowMouse = v)).needsKey(),
+				keyModule("freelook", "pvptricks.tip.freelook",
+						choice("pvptricks.freelook.key", "pvptricks.tip.freelook.key", () -> c.freelookKey, v -> c.freelookKey = v,
+								Config.LookKey.values(), Config.LookKey::label)),
 				keyModule("freecam", "pvptricks.tip.freecam",
 						slider("pvptricks.freecam.speed", "pvptricks.tip.freecam", 1, 30, () -> c.freecamSpeed, v -> c.freecamSpeed = v)));
 
@@ -772,8 +780,21 @@ public class ClickGuiScreen extends Screen {
 						bool("pvptricks.aim.players", "pvptricks.tip.aim.players", () -> c.aimPlayersOnly, v -> c.aimPlayersOnly = v),
 						bool("pvptricks.aim.attacking", "pvptricks.tip.aim.attacking", () -> c.aimOnlyAttacking, v -> c.aimOnlyAttacking = v)),
 				module("trigger", "pvptricks.tip.trigger", () -> c.triggerBot, v -> c.triggerBot = v,
-						slider("pvptricks.trigger.charge", "pvptricks.tip.trigger.charge", 50, 100, () -> c.triggerCharge, v -> c.triggerCharge = v),
-						slider("pvptricks.trigger.delay", "pvptricks.tip.trigger.delay", 0, 6, () -> c.triggerDelay, v -> c.triggerDelay = v),
+						choice("pvptricks.trigger.mode", "pvptricks.tip.trigger.mode", () -> c.triggerMode, v -> c.triggerMode = v,
+								Config.TriggerMode.values(), Config.TriggerMode::label),
+						slider("pvptricks.trigger.cps", "pvptricks.tip.trigger.cps", 1, 20, () -> c.triggerCps, v -> c.triggerCps = v)
+								.when(() -> c.triggerMode == Config.TriggerMode.SPAM),
+						new SliderSetting("pvptricks.trigger.spread", "pvptricks.tip.trigger.spread", 0, 50, () -> c.triggerSpread, v -> c.triggerSpread = v) {
+							@Override
+							Component tip() {
+								return Component.translatable(tipKey, Math.round(TriggerBot.interval(c, -1)), Math.round(TriggerBot.interval(c, 1)));
+							}
+						}.when(() -> c.triggerMode == Config.TriggerMode.SPAM),
+						slider("pvptricks.trigger.charge", "pvptricks.tip.trigger.charge", 50, 100, () -> c.triggerCharge, v -> c.triggerCharge = v)
+								.when(() -> c.triggerMode == Config.TriggerMode.CHARGED),
+						slider("pvptricks.trigger.delay", "pvptricks.tip.trigger.delay", 0, 6, () -> c.triggerDelay, v -> c.triggerDelay = v)
+								.when(() -> c.triggerMode == Config.TriggerMode.CHARGED),
+						bool("pvptricks.trigger.hold", "pvptricks.tip.trigger.hold", () -> c.triggerHold, v -> c.triggerHold = v),
 						bool("pvptricks.aim.players", "pvptricks.tip.trigger.players", () -> c.triggerPlayersOnly, v -> c.triggerPlayersOnly = v),
 						bool("pvptricks.antimiss.weapon", "pvptricks.tip.trigger.weapon", () -> c.triggerWeaponOnly, v -> c.triggerWeaponOnly = v)));
 
